@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmen/tata-letak :: kepala('Data badan hukum')}"></head>
+<body>
+<div class="aplikasi">
+  <aside th:replace="~{fragmen/tata-letak :: samping('aph')}"></aside>
+  <div class="utama">
+    <header th:replace="~{fragmen/tata-letak :: atas}"></header>
+    <main class="isi isi-sempit">
+      <div class="kepala-halaman"><div><h1>Data badan hukum untuk penegakan hukum</h1>
+        <p>Akses data pemilik manfaat (beneficial ownership) sesuai Perpres 13/2018. Setiap pembukaan data wajib disertai dasar permintaan dan tercatat di jejak audit.</p></div></div>
+      <form class="cari-besar mb-24" th:action="@{/aph}" method="get" role="search">
+        <svg class="ikon redup" aria-hidden="true"><use href="/img/ikon.svg#search"></use></svg>
+        <label for="q" class="visually-hidden">Nama perseroan atau nomor SK</label>
+        <input class="isian" id="q" name="q" th:value="${q}" placeholder="Nama perseroan atau nomor SK">
+        <button class="tombol" type="submit">Cari</button>
+      </form>
+      <section class="kartu kartu-flush" th:if="${q != ''}">
+        <table class="tabel">
+          <thead><tr><th>Badan hukum</th><th>Nomor SK</th><th>Kedudukan</th><th></th></tr></thead>
+          <tbody>
+            <tr th:each="h : ${hasil}" th:if="${h.perseroan}">
+              <td class="utama-sel" th:text="${h.nama}">PT</td><td class="kecil" th:text="${h.nomorSk}">SK</td><td th:text="${h.kabKota}">Kota</td>
+              <td class="kanan"><a class="tombol-kedua tombol-kecil" th:href="@{/aph/perseroan/{id}(id=${h.id})}">Ajukan akses data</a></td>
+            </tr>
+            <tr th:if="${hasil.isEmpty()}"><td colspan="4" class="kosong">Tidak ada badan hukum yang cocok.</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+    <footer th:replace="~{fragmen/tata-letak :: kaki}"></footer>
+  </div>
+</div>
+</body>
+</html>

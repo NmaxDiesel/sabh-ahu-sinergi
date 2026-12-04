@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmen/tata-letak :: kepala('Permohonan saya')}"></head>
+<body>
+<div class="aplikasi">
+  <aside th:replace="~{fragmen/tata-letak :: samping('permohonan')}"></aside>
+  <div class="utama">
+    <header th:replace="~{fragmen/tata-letak :: atas}"></header>
+    <main class="isi">
+      <div class="kepala-halaman">
+        <div><h1>Permohonan saya</h1><p>Semua permohonan yang Anda buat, termasuk draf dan yang sudah selesai.</p></div>
+        <a class="tombol" th:href="@{/notaris/pendirian/baru}"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#plus"></use></svg>Pendirian PT baru</a>
+      </div>
+      <div th:replace="~{fragmen/tata-letak :: pesan}"></div>
+      <nav class="baris bungkus mb-16" aria-label="Saring menurut status">
+        <a class="chip" th:href="@{/notaris/permohonan}" th:classappend="${status == null or status == ''} ? 'navy'" th:text="'Semua (' + ${jumlahSemua} + ')'">Semua</a>
+        <a class="chip" th:each="e : ${jumlahPerStatus}" th:href="@{/notaris/permohonan(status=${e.key.name()})}"
+           th:classappend="${status == e.key.name()} ? 'navy'" th:text="${e.key.label} + ' (' + ${e.value} + ')'">Status</a>
+      </nav>
+      <section class="kartu kartu-flush">
+        <div class="tabel-bungkus">
+          <table class="tabel">
+            <thead><tr><th>Nomor</th><th>Badan hukum dan layanan</th><th>Diperbarui</th><th>Status</th><th>Tindak lanjut</th></tr></thead>
+            <tbody>
+              <tr th:each="b : ${baris}">
+                <td class="nowrap"><a class="tebal" th:href="@{/notaris/permohonan/{n}(n=${b.permohonan.nomorPermohonan})}" th:text="${b.permohonan.nomorPermohonan}">PMH</a></td>
+                <td><span class="utama-sel" th:text="${b.perseroan.namaPerseroan}">PT</span><span class="sub" th:text="${b.permohonan.jenisLayanan.label} + (${b.perseroan.perorangan} ? ' · PT Perorangan' : '')">Pendirian PT</span></td>
+                <td class="nowrap redup" th:text="${@fmt.waktu(b.permohonan.diperbaruiPada)}">waktu</td>
+                <td><span th:replace="~{fragmen/tata-letak :: lencana(${b.permohonan.statusPermohonan})}"></span></td>
+                <td>
+                  <a th:if="${b.tautan != null}" class="tebal" th:href="${b.tautan}" th:text="${b.tindakan}">Tindakan</a>
+                  <span th:if="${b.tautan == null}" class="redup" th:text="${b.keterangan}">Keterangan</span>
+                </td>
+              </tr>
+              <tr th:if="${baris.isEmpty()}"><td colspan="5" class="kosong">Tidak ada permohonan dengan status ini.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+    <footer th:replace="~{fragmen/tata-letak :: kaki}"></footer>
+  </div>
+</div>
+</body>
+</html>

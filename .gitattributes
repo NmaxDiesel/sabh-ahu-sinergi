@@ -1,0 +1,10 @@
+# Akhir baris berkas skrip agar dapat dijalankan di Windows dan Mac
+*.cmd text eol=crlf
+*.bat text eol=crlf
+mvnw text eol=lf
+*.command text eol=lf
+*.sh text eol=lf
+*.pdf binary
+*.png binary
+*.woff2 binary
+*.ttf binary

@@ -1,0 +1,30 @@
+# Hasil build Maven (dibuat ulang setiap kali dijalankan)
+target/
+
+# Pengaturan editor dan IDE pribadi
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+*.swp
+
+# Berkas sistem operasi
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Log dan berkas sementara
+*.log
+*.tmp
+logs/
+
+# Rahasia dan konfigurasi lokal (jangan pernah diunggah)
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.jks
+application-lokal.properties

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmen/tata-letak :: kepala(${profil.nama})}"></head>
+<body>
+<header th:replace="~{fragmen/tata-letak :: publikAtas('cari')}"></header>
+<main class="publik-isi">
+  <a class="tebal tanpa-cetak" th:href="@{/(q=${profil.nama})}"><svg class="ikon ikon-kecil" aria-hidden="true"><use href="/img/ikon.svg#arrow-left"></use></svg> Kembali ke hasil pencarian</a>
+  <div class="kepala-halaman mt-16">
+    <div>
+      <div class="kepala-judul">
+        <h1 th:text="${profil.nama}">PT Contoh</h1>
+        <span class="lencana hijau"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#circle-check"></use></svg>Aktif</span>
+      </div>
+      <p th:text="(${profil.perorangan} ? 'PT Perorangan' : 'PT Persekutuan Modal') + ' · ' + ${profil.kabKota} + ', ' + ${profil.provinsi}">Jenis</p>
+    </div>
+    <button class="tombol-kedua tanpa-cetak" type="button" data-cetak><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#printer"></use></svg>Cetak atau simpan PDF</button>
+  </div>
+
+  <div class="grid grid-utama-samping">
+    <div class="tumpuk">
+      <section class="kartu">
+        <h2 class="mb-16">Data perseroan</h2>
+        <dl class="dl-kiri">
+          <dt>Nomor SK</dt><dd class="tebal" th:text="${profil.nomorSk}">SK</dd>
+          <dt>Tanggal SK</dt><dd th:text="${@fmt.tanggal(profil.tanggalSk)}">Tanggal</dd>
+          <dt>NIB (OSS)</dt><dd th:text="${profil.nib != null} ? ${profil.nib} : 'Sedang diterbitkan'">NIB</dd>
+          <dt th:if="${profil.singkatan != null}">Singkatan</dt><dd th:if="${profil.singkatan != null}" th:text="${profil.singkatan}">-</dd>
+          <dt>Alamat</dt><dd th:text="${profil.alamat}">Alamat</dd>
+          <dt>Modal dasar</dt><dd th:text="${@fmt.rupiah(profil.modalDasar)}">Rp</dd>
+          <dt>Modal disetor</dt><dd th:text="${@fmt.rupiah(profil.modalDisetor)}">Rp</dd>
+          <dt>Nilai nominal saham</dt><dd th:text="${@fmt.rupiah(profil.nilaiNominalSaham)} + ' per lembar (' + ${@fmt.angka(profil.jumlahLembar)} + ' lembar)'">Rp</dd>
+          <dt th:if="${profil.namaNotaris != null}">Notaris</dt><dd th:if="${profil.namaNotaris != null}" th:text="${profil.namaNotaris}">Notaris</dd>
+        </dl>
+      </section>
+      <section class="kartu kartu-flush">
+        <div class="kartu-kepala"><h2>Kegiatan usaha (KBLI 2020)</h2></div>
+        <table class="tabel mt-16">
+          <thead><tr><th>Kode</th><th>Judul</th></tr></thead>
+          <tbody><tr th:each="k : ${profil.kbli}"><td class="tebal" th:text="${k.kode}">62019</td><td th:text="${k.judul}">Judul</td></tr></tbody>
+        </table>
+      </section>
+      <section class="kartu kartu-flush">
+        <div class="kartu-kepala"><h2>Pengurus</h2><span class="kecil redup">NIK disamarkan sesuai UU Pelindungan Data Pribadi</span></div>
+        <table class="tabel mt-16">
+          <thead><tr><th>Nama</th><th>NIK</th><th>Jabatan</th></tr></thead>
+          <tbody><tr th:each="o : ${profil.pengurus}"><td class="tebal" th:text="${o.nama}">Nama</td><td class="mono" th:text="${o.nik}">NIK</td><td th:text="${o.jabatan}">Jabatan</td></tr></tbody>
+        </table>
+      </section>
+      <section class="kartu kartu-flush">
+        <div class="kartu-kepala"><h2>Pemegang saham</h2></div>
+        <table class="tabel mt-16">
+          <thead><tr><th>Nama</th><th class="kanan">Lembar</th><th class="kanan">Nilai</th><th class="kanan">Persentase</th></tr></thead>
+          <tbody><tr th:each="s : ${profil.pemegangSaham}">
+            <td class="tebal" th:text="${s.nama}">Nama</td>
+            <td class="kanan" th:text="${@fmt.angka(s.lembar)}">300</td>
+            <td class="kanan" th:text="${@fmt.rupiah(s.nilai)}">Rp</td>
+            <td class="kanan" th:text="${@fmt.persen(s.persen)}">60%</td>
+          </tr></tbody>
+        </table>
+      </section>
+    </div>
+    <aside class="kartu">
+      <h2>Keaslian SK</h2>
+      <div class="baris mt-16" th:if="${profil.nomorSk != null}">
+        <img class="qr" th:src="@{/qr/sk.png(nomor=${profil.nomorSk})}" alt="Kode QR verifikasi SK">
+        <p class="kecil redup">Pindai QR untuk memeriksa keaslian SK di halaman verifikasi publik.</p>
+      </div>
+      <a class="tombol-kedua tombol-penuh mt-16 tanpa-cetak" th:if="${profil.nomorSk != null}" th:href="@{/verifikasi/sk(nomor=${profil.nomorSk})}">
+        <svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#shield-check"></use></svg>Periksa keaslian SK
+      </a>
+      <p class="kecil redup mt-16" th:text="'Sumber: basis data baca publik (Zona 2), diperbarui ' + ${@fmt.waktu(profil.pembaruan)} + ' WIB.'">Sumber</p>
+    </aside>
+  </div>
+</main>
+<footer th:replace="~{fragmen/tata-letak :: publikKaki}"></footer>
+</body>
+</html>

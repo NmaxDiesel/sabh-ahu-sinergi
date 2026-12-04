@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmen/tata-letak :: kepala('Ringkasan dan bayar')}"></head>
+<body class="ponsel-latar">
+<main class="ponsel">
+  <header th:replace="~{fragmen/ponsel :: atas('Ringkasan dan bayar', '/umk')}"></header>
+  <div class="ponsel-isi">
+    <span th:if="${pantau}" th:data-pantau-status="@{/umk/versi/{n}(n=${p.nomorPermohonan})}" th:data-versi="${versi}"></span>
+    <div th:replace="~{fragmen/ponsel :: kemajuan(4)}"></div>
+    <th:block th:replace="~{fragmen/ponsel :: pesan}"></th:block>
+    <section class="kartu-ponsel">
+      <div class="baris-antara"><h2>Ringkasan</h2>
+        <a th:if="${p.statusPermohonan.name() == 'DRAF'}" class="tebal" th:href="@{/umk/modal(nomor=${p.nomorPermohonan})}">Ubah</a></div>
+      <dl class="dd mt-12 kecil-dd">
+        <dt>Nama perseroan</dt><dd th:text="${s.namaPerseroan}">PT</dd>
+        <dt>Pendiri dan direktur</dt><dd th:text="${pengguna.namaLengkap}">Nama</dd>
+        <dt>Kegiatan usaha</dt><dd><span th:text="${#strings.listJoin(kbli.![kodeKbli], ', ')}">kode</span>
+          <a th:if="${p.statusPermohonan.name() == 'DRAF'}" class="kecil" th:href="@{/umk/kegiatan(nomor=${p.nomorPermohonan})}"> ubah</a></dd>
+        <dt>Modal disetor</dt><dd th:text="${@fmt.rupiah(s.modalDisetor)}">Rp</dd>
+        <dt>Alamat</dt><dd th:text="${s.kelurahan} + ', ' + ${s.kabKota}">Alamat</dd>
+      </dl>
+    </section>
+
+    <section class="kartu-ponsel" th:if="${p.statusPermohonan.name() == 'DRAF'}">
+      <h2>Pemeriksaan sebelum diajukan</h2>
+      <ul class="daftar-garis mt-8">
+        <li th:each="c : ${cek}">
+          <svg class="ikon" th:classappend="${c.lulus} ? 'ikon-hijau' : 'ikon-merah'" aria-hidden="true"><use th:href="${c.lulus} ? '/img/ikon.svg#circle-check' : '/img/ikon.svg#circle-x'"></use></svg>
+          <div class="isi-butir"><span th:text="${c.uraian}">uraian</span><small th:text="${c.keterangan}">ket</small></div>
+        </li>
+      </ul>
+      <form class="formulir mt-16" th:action="@{/umk/ringkasan/{n}/ajukan(n=${p.nomorPermohonan})}" method="post" id="form-ajukan">
+        <label class="centang"><input type="checkbox" name="setuju" value="true" required data-pesan-galat="Centang pernyataan ini untuk melanjutkan.">
+          <span>Data yang saya isi benar dan saya bertanggung jawab atas pendirian PT Perorangan ini.</span></label>
+      </form>
+    </section>
+
+    <section class="kartu-ponsel" th:if="${p.statusPermohonan.name() != 'DRAF'}">
+      <h2>Pembayaran PNBP</h2>
+      <span th:replace="~{fragmen/tata-letak :: lencana(${p.statusPermohonan})}"></span>
+      <th:block th:if="${tagihan != null}">
+        <p class="kecil redup mt-16">Kode billing</p>
+        <div class="baris-antara"><span class="kode-besar mono kode-ponsel" th:text="${@fmt.kodeBilling(tagihan.kodeBilling)}">kode</span>
+          <button class="tombol-kedua tombol-kecil" type="button" th:attr="data-salin=${tagihan.kodeBilling}"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#copy"></use></svg><span data-label>Salin</span></button></div>
+        <div class="baris-antara mt-12"><div><p class="kecil redup">Jumlah</p><b th:text="${@fmt.rupiah(tagihan.nominal)}">Rp</b></div>
+          <div><p class="kecil redup">Bayar sebelum</p><b th:text="${@fmt.waktu(tagihan.tanggalKedaluwarsa)}">waktu</b></div></div>
+        <p class="kecil redup mt-12">m-banking › Penerimaan Negara › masukkan kode billing. Halaman ini diperbarui otomatis setelah dibayar.</p>
+        <a class="tombol-kedua tombol-penuh mt-12" target="_blank" rel="noopener" th:href="@{/simulasi/bank(kode=${tagihan.kodeBilling})}"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#external-link"></use></svg>Bayar di simulasi bank</a>
+      </th:block>
+      <p class="redup mt-16" th:if="${tagihan == null and p.statusPermohonan.name() == 'DIAJUKAN'}">NIK dan NPWP Anda sedang diperiksa ke Dukcapil dan DJP. Kode billing muncul otomatis setelahnya.</p>
+      <p class="redup mt-16" th:if="${p.statusPermohonan.name() == 'DALAM_VERIFIKASI' or p.statusPermohonan.name() == 'DISETUJUI'}">Pembayaran diterima. Sertifikat pendaftaran dan NIB sedang diterbitkan.</p>
+      <div class="pemberitahuan galat mt-16" th:if="${keputusan != null and (p.statusPermohonan.name() == 'DITOLAK' or p.statusPermohonan.name() == 'DIKEMBALIKAN')}">
+        <svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#circle-alert"></use></svg><div th:text="${keputusan.catatan}">catatan</div>
+      </div>
+    </section>
+  </div>
+  <div class="ponsel-bawah">
+    <button th:if="${p.statusPermohonan.name() == 'DRAF'}" class="tombol tombol-penuh" type="submit" form="form-ajukan"
+            th:text="'Daftar dan buat kode billing ' + ${@fmt.rupiah(tarif.tarif)}">Daftar</button>
+    <a th:if="${p.statusPermohonan.name() != 'DRAF'}" class="tombol tombol-penuh" th:href="@{/umk/ringkasan/{n}(n=${p.nomorPermohonan})}">Cek status pembayaran</a>
+  </div>
+</main>
+</body>
+</html>

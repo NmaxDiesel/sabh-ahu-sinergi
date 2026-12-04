@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmen/tata-letak :: kepala('Pendaftaran selesai')}"></head>
+<body class="ponsel-latar">
+<main class="ponsel">
+  <div class="ponsel-isi tengah">
+    <div class="lingkar-sukses"><span><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#check"></use></svg></span></div>
+    <h1 class="mt-16" th:text="${s.namaPerseroan} + ' resmi terdaftar'">PT resmi terdaftar</h1>
+    <p class="redup">Sertifikat pendaftaran dan NIB sudah terbit dan dikirim ke email Anda (simulasi).</p>
+    <section class="kartu-ponsel kiri">
+      <p class="kecil redup">Nomor sertifikat pendaftaran</p><p class="tebal" th:text="${sk != null} ? ${sk.nomorSk} : '-'">nomor</p>
+      <p class="kecil redup mt-12">Nomor Induk Berusaha (NIB)</p><p class="tebal" th:text="${s.nib != null} ? ${s.nib} : 'sedang terbit'">NIB</p>
+      <p class="kecil redup mt-12">Tanggal terbit</p><p class="tebal" th:text="${sk != null} ? ${@fmt.waktuPanjang(sk.tanggalSk)} : '-'">tanggal</p>
+    </section>
+    <a class="tombol-kedua tombol-penuh" th:href="@{/umk/permohonan/{n}/nib.txt(n=${p.nomorPermohonan})}"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#download"></use></svg>Simpan NIB ke ponsel</a>
+    <a class="tebal" th:if="${sk != null}" th:href="@{/verifikasi/sk(nomor=${sk.nomorSk})}">Periksa keaslian sertifikat</a>
+  </div>
+  <div class="ponsel-bawah">
+    <a class="tombol tombol-penuh" th:href="@{/umk/permohonan/{n}/sertifikat.pdf(n=${p.nomorPermohonan})}">Unduh sertifikat (PDF)</a>
+    <a class="tengah tebal" th:href="@{/umk}">Kembali ke beranda</a>
+  </div>
+</main>
+</body>
+</html>

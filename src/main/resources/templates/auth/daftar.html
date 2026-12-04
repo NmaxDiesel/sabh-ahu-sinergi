@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmen/tata-letak :: kepala('Daftar akun pelaku usaha')}"></head>
+<body class="ponsel-latar">
+<main class="ponsel">
+  <header class="ponsel-atas">
+    <a th:href="@{/masuk(tab='usaha')}" aria-label="Kembali"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#chevron-left"></use></svg></a>
+    <h1>Daftar akun pelaku usaha</h1>
+    <span class="ikon"></span>
+  </header>
+  <form class="ponsel-isi" th:action="@{/daftar}" method="post" th:object="${form}">
+    <div class="kemajuan">Langkah 1 dari 4 · Masuk dengan NIK<div class="batang"><span class="w-25"></span></div></div>
+    <div class="pemberitahuan galat" role="alert" th:if="${pesanGalat}">
+      <svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#circle-alert"></use></svg>
+      <div th:text="${pesanGalat}">Pesan</div>
+    </div>
+    <p class="redup">NIK dan nama dipadankan langsung ke Dukcapil. Pastikan sama persis dengan KTP elektronik.</p>
+    <div class="bidang">
+      <label for="nik" class="wajib">NIK</label>
+      <input class="isian" id="nik" name="nik" th:value="*{nik}" inputmode="numeric" maxlength="16" pattern="\d{16}" required
+             data-pesan-galat="NIK harus 16 digit angka." autocomplete="off">
+    </div>
+    <div class="bidang">
+      <label for="namaLengkap" class="wajib">Nama lengkap sesuai KTP</label>
+      <input class="isian" id="namaLengkap" name="namaLengkap" th:value="*{namaLengkap}" required maxlength="150" autocomplete="name">
+    </div>
+    <div class="bidang">
+      <label for="email" class="wajib">Email</label>
+      <input class="isian" id="email" name="email" type="email" th:value="*{email}" required autocomplete="email">
+      <span class="bantuan-isian">Email juga dipakai sebagai nama pengguna.</span>
+    </div>
+    <div class="bidang">
+      <label for="nomorPonsel" class="wajib">Nomor ponsel</label>
+      <input class="isian" id="nomorPonsel" name="nomorPonsel" th:value="*{nomorPonsel}" inputmode="tel" required placeholder="0812xxxxxxx" autocomplete="tel">
+    </div>
+    <div class="bidang">
+      <label for="kataSandi" class="wajib">Kata sandi</label>
+      <input class="isian" id="kataSandi" name="kataSandi" type="password" minlength="8" required autocomplete="new-password">
+      <span class="bantuan-isian">Minimal 8 karakter, berisi huruf dan angka.</span>
+    </div>
+    <div class="bidang">
+      <label for="ulangiKataSandi" class="wajib">Ulangi kata sandi</label>
+      <input class="isian" id="ulangiKataSandi" name="ulangiKataSandi" type="password" minlength="8" required autocomplete="new-password">
+    </div>
+    <div class="panel-uji kecil">
+      <b>Data uji simulasi Dukcapil:</b> NIK berformat benar dianggap terdaftar atas nama yang diisi, kecuali NIK berakhiran
+      <b>9999</b> (tidak ditemukan). Contoh: <span class="mono">3471026208990003</span>.
+    </div>
+    <div class="ponsel-bawah">
+      <button class="tombol tombol-penuh" type="submit">Daftar dan masuk</button>
+      <a class="tengah tebal" th:href="@{/masuk(tab='usaha')}">Sudah punya akun? Masuk</a>
+    </div>
+  </form>
+</main>
+</body>
+</html>

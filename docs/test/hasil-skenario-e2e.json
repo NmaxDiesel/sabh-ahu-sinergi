@@ -1,0 +1,149 @@
+[
+ {
+  "id": "UJI-01",
+  "langkah": "Pencarian publik menemukan PT aktif dan nama yang sedang dipesan",
+  "lulus": true,
+  "keterangan": "hasil: 2 hasil untuk “sinergi”",
+  "waktu": "11:31:10"
+ },
+ {
+  "id": "UJI-02",
+  "langkah": "Profil publik menyamarkan NIK pengurus dan pemegang saham",
+  "lulus": true,
+  "keterangan": "NIK tampil tersamar",
+  "waktu": "11:31:11"
+ },
+ {
+  "id": "UJI-03",
+  "langkah": "Verifikasi SK dengan nomor: terdaftar dan TTE valid",
+  "lulus": true,
+  "keterangan": "",
+  "waktu": "11:31:12"
+ },
+ {
+  "id": "UJI-04",
+  "langkah": "Masuk: sandi salah ditolak dengan pesan Indonesia, sandi benar ke dasbor notaris",
+  "lulus": true,
+  "keterangan": "",
+  "waktu": "11:31:13"
+ },
+ {
+  "id": "UJI-05",
+  "langkah": "Pemesanan nama: nama mirip PT aktif ditolak langsung, nama baru tersedia lalu dipesan",
+  "lulus": true,
+  "keterangan": "PMH-2611-1180",
+  "waktu": "11:31:16"
+ },
+ {
+  "id": "UJI-06",
+  "langkah": "Kode billing PNBP nama terbit; dibayar di simulasi bank; status lunas tanpa unggah bukti",
+  "lulus": true,
+  "keterangan": "billing 820261128000105 lunas, halaman diperbarui otomatis",
+  "waktu": "11:31:20"
+ },
+ {
+  "id": "UJI-07",
+  "langkah": "Data perseroan: modal disetor 10% ditolak (BR-13), 25% diterima",
+  "lulus": true,
+  "keterangan": "pesan BR-13 tampil, lalu tersimpan",
+  "waktu": "11:31:21"
+ },
+ {
+  "id": "UJI-08",
+  "langkah": "Pengurus dan pemegang saham dipadankan otomatis; KBLI dicari kata sehari-hari; akta tersimpan",
+  "lulus": true,
+  "keterangan": "2 pengurus padan, 2 pemegang saham, KBLI 62019, akta contoh",
+  "waktu": "11:31:25"
+ },
+ {
+  "id": "UJI-09",
+  "langkah": "Pemilik manfaat: sistem menyarankan pemegang saham >25%, kriteria disimpan",
+  "lulus": true,
+  "keterangan": "",
+  "waktu": "11:31:26"
+ },
+ {
+  "id": "UJI-10",
+  "langkah": "Tinjau dan TTE: semua aturan lulus; passphrase salah ditolak BSrE; passphrase benar mengajukan",
+  "lulus": true,
+  "keterangan": "",
+  "waktu": "11:31:27"
+ },
+ {
+  "id": "UJI-11",
+  "langkah": "Validasi NIK/NPWP otomatis, billing pengesahan terbit, dibayar, berkas masuk verifikasi",
+  "lulus": true,
+  "keterangan": "billing 820261128000106",
+  "waktu": "11:31:32"
+ },
+ {
+  "id": "UJI-12",
+  "langkah": "Verifikator: berkas ada di antrean Kanwil DKI; setuju tanpa centang butir ditolak; setuju lengkap berhasil",
+  "lulus": true,
+  "keterangan": "",
+  "waktu": "11:31:35"
+ },
+ {
+  "id": "UJI-13",
+  "langkah": "SK terbit dengan QR dan NIB; notaris mengunduh SK PDF/A",
+  "lulus": true,
+  "keterangan": "SK diunduh 35031 byte",
+  "waktu": "11:31:36"
+ },
+ {
+  "id": "UJI-14",
+  "langkah": "Cek keaslian: berkas SK asli cocok; berkas yang diubah satu bit terdeteksi tidak cocok",
+  "lulus": true,
+  "keterangan": "",
+  "waktu": "11:31:37"
+ },
+ {
+  "id": "UJI-15",
+  "langkah": "Pelaku UMK di ponsel: pilih KBLI, isi modal dan alamat, bayar Rp50.000, sertifikat dan NIB terbit",
+  "lulus": true,
+  "keterangan": "PT Roti Sari Godean disahkan otomatis",
+  "waktu": "11:31:46"
+ },
+ {
+  "id": "UJI-16",
+  "langkah": "Dukcapil terganggu: pengisian tetap jalan, validasi diantrekan, pulih otomatis",
+  "lulus": true,
+  "keterangan": "status diantrekan saat gangguan, padan otomatis setelah pulih",
+  "waktu": "11:32:21"
+ },
+ {
+  "id": "UJI-17",
+  "langkah": "Admin memeriksa integritas jejak audit: rantai hash utuh",
+  "lulus": true,
+  "keterangan": "",
+  "waktu": "11:32:22"
+ },
+ {
+  "id": "UJI-18",
+  "langkah": "Notaris membuka halaman admin: ditolak (RBAC)",
+  "lulus": true,
+  "keterangan": "",
+  "waktu": "11:32:22"
+ },
+ {
+  "id": "UJI-19",
+  "langkah": "APH: tanpa dasar permintaan ditolak; dengan dasar permintaan terbuka dan tercatat di audit",
+  "lulus": true,
+  "keterangan": "",
+  "waktu": "11:32:24"
+ },
+ {
+  "id": "UJI-20",
+  "langkah": "Halaman pendukung: kinerja SLA, riwayat keputusan, pemantauan event, daftar permohonan",
+  "lulus": true,
+  "keterangan": "",
+  "waktu": "11:32:26"
+ },
+ {
+  "id": "UJI-21",
+  "langkah": "Daftar akun UMK: NIK tidak ada di Dukcapil ditolak; NIK valid langsung masuk",
+  "lulus": true,
+  "keterangan": "",
+  "waktu": "11:32:28"
+ }
+]

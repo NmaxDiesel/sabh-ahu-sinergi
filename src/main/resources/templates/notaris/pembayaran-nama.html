@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmen/tata-letak :: kepala('Pembayaran PNBP nama')}"></head>
+<body>
+<div class="aplikasi">
+  <aside th:replace="~{fragmen/tata-letak :: samping('pendirian')}"></aside>
+  <div class="utama">
+    <header th:replace="~{fragmen/tata-letak :: atas}"></header>
+    <main class="isi">
+      <th:block th:replace="~{fragmen/wizard :: kepala('Pembayaran PNBP', 'Langkah 2 dari 6 · ' + ${s.namaPerseroan})}"></th:block>
+      <span th:if="${!lunas}" th:data-pantau-status="@{/notaris/permohonan/{n}/versi(n=${p.nomorPermohonan})}" th:data-versi="${versi}"></span>
+      <div class="grid grid-utama-samping">
+        <section class="kartu">
+          <th:block th:if="${tagihan == null}">
+            <div class="baris"><svg class="ikon ikon-biru" aria-hidden="true"><use href="/img/ikon.svg#loader"></use></svg><h2>Kode billing sedang diterbitkan</h2></div>
+            <p class="redup mt-8">SIMPONI sedang membuat kode billing persetujuan pemakaian nama. Halaman ini diperbarui otomatis dalam beberapa detik.</p>
+          </th:block>
+          <th:block th:if="${tagihan != null and lunas}">
+            <div class="pemberitahuan sukses">
+              <svg class="ikon ikon-besar" aria-hidden="true"><use href="/img/ikon.svg#circle-check"></use></svg>
+              <div><b>PNBP nama lunas</b><span th:text="'NTPN ' + ${tagihan.ntpn} + ' · dikonfirmasi otomatis oleh MPN G3 pada ' + ${@fmt.waktu(tagihan.tanggalBayar)}">NTPN</span></div>
+            </div>
+            <p class="mt-16">Nama <b th:text="${s.namaPerseroan}">PT</b> kini terlindungi selama masa pemesanan. Lanjutkan dengan mengisi data perseroan.</p>
+          </th:block>
+          <th:block th:if="${tagihan != null and !lunas}">
+            <h2>Bayar dengan kode billing</h2>
+            <p class="redup mt-8">Bayar lewat teller bank, ATM, internet banking, atau m-banking yang terhubung MPN G3. Pilih menu pembayaran penerimaan negara.</p>
+            <div class="kotak-kode mt-16">
+              <div><div class="kecil redup">Kode billing SIMPONI</div><div class="kode-besar mono" th:text="${@fmt.kodeBilling(tagihan.kodeBilling)}">8202</div></div>
+              <button class="tombol-kedua tombol-kecil" type="button" th:attr="data-salin=${tagihan.kodeBilling}"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#copy"></use></svg><span data-label>Salin</span></button>
+            </div>
+            <dl class="dl-kiri mt-16">
+              <dt>Nominal</dt><dd class="tebal" th:text="${@fmt.rupiah(tagihan.nominal)}">Rp</dd>
+              <dt>Berlaku sampai</dt><dd th:text="${@fmt.waktuPanjang(tagihan.tanggalKedaluwarsa)} + ' WIB'">waktu</dd>
+            </dl>
+            <ol class="langkah-bayar mt-24">
+              <li><span class="nomor-urut">1</span><span>Buka menu <b>Penerimaan Negara (MPN)</b> di bank pilihan Anda.</span></li>
+              <li><span class="nomor-urut">2</span><span>Masukkan kode billing 15 digit di atas, periksa nama wajib bayar dan nominal.</span></li>
+              <li><span class="nomor-urut">3</span><span>Setelah dibayar, status di SABH berubah otomatis. Anda tidak perlu mengunggah bukti bayar.</span></li>
+            </ol>
+            <div class="panel-uji mt-24">
+              <h3>Prototipe: bayar lewat simulasi bank</h3>
+              <p class="kecil mt-8">Buka halaman simulasi di tab baru, tekan <i>Bayar sekarang</i>, lalu kembali ke sini. Halaman ini memantau status dan memuat ulang sendiri.</p>
+              <a class="tombol-kedua tombol-kecil mt-12" target="_blank" rel="noopener" th:href="@{/simulasi/bank(kode=${tagihan.kodeBilling})}"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#external-link"></use></svg>Buka simulasi bank</a>
+            </div>
+          </th:block>
+        </section>
+        <aside class="kartu">
+          <h2>Rincian biaya</h2>
+          <dl class="dd mt-16">
+            <dt>Persetujuan pemakaian nama</dt><dd th:text="${tagihan != null} ? ${@fmt.rupiah(tagihan.nominal)} : '-'">Rp100.000</dd>
+            <dt>Pengesahan badan hukum</dt><dd class="redup">ditagih setelah validasi</dd>
+          </dl>
+          <p class="kecil redup mt-16">PNBP pengesahan ditagih setelah permohonan diajukan dan NIK serta NPWP pengurus lulus validasi, sesuai modal dasar.</p>
+          <p class="kecil redup mt-12" th:if="${pemesanan != null}" th:text="'Pemesanan ' + ${pemesanan.nomorPemesanan} + ' berlaku sampai ' + ${@fmt.tanggal(pemesanan.berlakuSampai)} + '.'">Pemesanan</p>
+        </aside>
+      </div>
+    </main>
+    <div class="baris-aksi">
+      <div th:replace="~{fragmen/wizard :: simpanOtomatis}"></div>
+      <div class="kanan-aksi">
+        <a class="tombol-kedua" th:href="@{/notaris/permohonan/{n}/nama(n=${p.nomorPermohonan})}">Kembali</a>
+        <a class="tombol" th:href="@{/notaris/permohonan/{n}/data(n=${p.nomorPermohonan})}" th:text="${lunas} ? 'Lanjut: data perseroan' : 'Isi data sambil menunggu'">Lanjut</a>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

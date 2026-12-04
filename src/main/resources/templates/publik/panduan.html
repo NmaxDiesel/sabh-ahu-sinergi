@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmen/tata-letak :: kepala('Panduan')}"></head>
+<body>
+<header th:replace="~{fragmen/tata-letak :: publikAtas('panduan')}"></header>
+<main class="publik-isi">
+  <section class="pahlawan">
+    <h1>Panduan prototipe</h1>
+    <p>Cara mencoba setiap alur, akun demo, dan data uji untuk simulasi instansi mitra.</p>
+  </section>
+  <div th:replace="~{publik/panduan :: isiPanduan}"></div>
+</main>
+<footer th:replace="~{fragmen/tata-letak :: publikKaki}"></footer>
+
+<th:block th:fragment="isiPanduan">
+<div class="tumpuk">
+  <section class="kartu">
+    <h2>Tentang prototipe ini</h2>
+    <p class="mt-8">SABH / AHU-Sinergi adalah prototipe tugas kelompok RPLL untuk layanan pengesahan badan hukum. Sepuluh layanan pada rancangan
+      arsitektur dijalankan sebagai modul dalam satu aplikasi dan saling berkomunikasi lewat event. Dukcapil, DJP Coretax, SIMPONI/MPN G3,
+      BSrE BSSN, dan OSS <b>disimulasikan</b>; tidak ada data yang dikirim ke instansi sebenarnya. Semua basis data berada di memori, sehingga
+      data contoh dimuat ulang setiap kali aplikasi dijalankan.</p>
+  </section>
+
+  <section class="kartu kartu-flush" id="akun-demo">
+    <div class="kartu-kepala"><div><h2>Akun demo</h2><p>Kata sandi semua akun: <b>sabh2026</b>. Passphrase TTE notaris: <b>tte2026</b>.</p></div></div>
+    <div class="tabel-bungkus mt-16">
+      <table class="tabel tabel-padat">
+        <thead><tr><th>Peran</th><th>Nama pengguna</th><th>Keterangan</th></tr></thead>
+        <tbody>
+          <tr><td>Notaris</td><td class="mono">ratna.kusuma</td><td>Notaris di Kota Jakarta Selatan; punya draf, permohonan berjalan, dan SK terbit</td></tr>
+          <tr><td>Notaris</td><td class="mono">teguh.wibowo</td><td>Notaris di Kota Surabaya</td></tr>
+          <tr><td>Notaris</td><td class="mono">fitri.handayani</td><td>Sertifikat elektronik kedaluwarsa: tidak dapat mengajukan (BR-18)</td></tr>
+          <tr><td>Pelaku usaha</td><td class="mono">sari.wulandari</td><td>Belum punya PT; coba daftarkan PT Perorangan</td></tr>
+          <tr><td>Pelaku usaha</td><td class="mono">bagus.wicaksono</td><td>Sudah mendirikan PT Perorangan tahun ini (batas PP 8/2021)</td></tr>
+          <tr><td>Verifikator</td><td class="mono">joko.susilo</td><td>Kanwil DKI Jakarta, hanya melihat antrean wilayahnya</td></tr>
+          <tr><td>Verifikator</td><td class="mono">ika.purnamasari</td><td>Direktorat Badan Usaha (Pusat), melihat semua wilayah</td></tr>
+          <tr><td>Verifikator</td><td class="mono">wulan.sari</td><td>Kanwil Jawa Timur</td></tr>
+          <tr><td>APH</td><td class="mono">rudi.hartono</td><td>Melihat data pemilik manfaat; setiap akses tercatat di jejak audit</td></tr>
+          <tr><td>Admin</td><td class="mono">admin.pusdatin</td><td>Pengguna, jejak audit, event, log integrasi, simulator mitra, tarif, laporan</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="kartu">
+    <h2>Alur yang dapat dicoba</h2>
+    <ol class="mt-12">
+      <li class="mt-8"><b>Notaris mendirikan PT.</b> Masuk sebagai ratna.kusuma, buka <i>Pendirian PT</i>, pesan nama, lalu bayar kode billing nama di
+        menu <i>Simulasi bank</i>. Isi data perseroan, pengurus, pemegang saham, KBLI, dan buat akta contoh. Tetapkan pemilik manfaat, lalu
+        tanda tangani dengan passphrase <b>tte2026</b>. Status berubah sendiri: validasi NIK dan NPWP, lalu kode billing pengesahan terbit.</li>
+      <li class="mt-8"><b>Bayar PNBP.</b> Buka <a th:href="@{/simulasi/bank}">Simulasi bank</a>, masukkan kode billing, tekan <i>Bayar</i>. Status di SABH
+        berubah otomatis tanpa unggah bukti bayar.</li>
+      <li class="mt-8"><b>Verifikator memutuskan.</b> Masuk sebagai joko.susilo (DKI Jakarta) atau ika.purnamasari, buka antrean, periksa berkas,
+        centang empat butir substansi, lalu <i>Setujui dan terbitkan SK</i>. SK PDF/A ber-QR dan NIB terbit dalam beberapa detik.</li>
+      <li class="mt-8"><b>Publik memeriksa.</b> Cari nama PT di halaman depan, buka profil, lalu periksa keaslian SK dengan nomor atau unggah berkas PDF.</li>
+      <li class="mt-8"><b>PT Perorangan dari ponsel.</b> Masuk sebagai sari.wulandari atau daftar akun baru dengan NIK. Pilih kegiatan usaha,
+        isi modal dan alamat, lalu bayar. Bila semua pemeriksaan lulus, sertifikat dan NIB terbit otomatis tanpa verifikator.</li>
+      <li class="mt-8"><b>Uji ketahanan.</b> Masuk sebagai admin.pusdatin, buka <i>Simulator mitra</i>, ubah Dukcapil menjadi <i>Gangguan</i>,
+        lalu ajukan permohonan. Pengajuan tetap diterima dengan status "validasi diantrekan" dan diproses otomatis setelah Dukcapil normal.</li>
+    </ol>
+  </section>
+
+  <section class="kartu">
+    <h2>Data uji simulasi</h2>
+    <ul class="mt-12">
+      <li>NIK harus 16 digit dengan kode wilayah dan tanggal lahir yang valid, misalnya <span class="mono">3171011203850001</span>.</li>
+      <li>NIK berakhiran <b>9999</b>: tidak ditemukan di Dukcapil, sehingga permohonan dikembalikan (RULE-01).</li>
+      <li>NIK berakhiran <b>8888</b>: status KSWP di DJP tidak valid, sehingga permohonan ditolak sistem (RULE-02).</li>
+      <li>Kode billing berlaku 7 hari; pemesanan nama berlaku 60 hari.</li>
+      <li>SLA verifikasi dihitung dalam jam kerja: Senin sampai Jumat, 08.00 sampai 16.00 WIB.</li>
+    </ul>
+  </section>
+</div>
+</th:block>
+</body>
+</html>

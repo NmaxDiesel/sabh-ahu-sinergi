@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmen/tata-letak :: kepala('Antrean verifikasi')}"></head>
+<body>
+<div class="aplikasi">
+  <aside th:replace="~{fragmen/tata-letak :: samping('antrean')}"></aside>
+  <div class="utama">
+    <header th:replace="~{fragmen/tata-letak :: atas}"></header>
+    <main class="isi">
+      <div class="kepala-halaman">
+        <div><h1>Antrean verifikasi</h1><p th:text="${unit} + ' · diurutkan dari sisa waktu layanan paling sedikit'">Kanwil</p></div>
+      </div>
+      <div th:replace="~{fragmen/tata-letak :: pesan}"></div>
+      <section class="grid grid-3 mb-24" aria-label="Ringkasan antrean">
+        <div class="kartu kartu-stat">
+          <span class="ikon-kotak"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#inbox"></use></svg></span>
+          <span><span class="angka" th:text="${statistik.menunggu}">18</span><span class="label">Permohonan menunggu</span><small th:text="'Masuk hari ini: ' + ${statistik.masukHariIni}">Masuk</small></span>
+        </div>
+        <div class="kartu kartu-stat">
+          <span class="ikon-kotak merah"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#timer"></use></svg></span>
+          <span><span class="angka" th:text="${statistik.sisaDiBawahDuaJam}">3</span><span class="label">Sisa waktu di bawah 2 jam</span><small>Kerjakan lebih dulu</small></span>
+        </div>
+        <div class="kartu kartu-stat">
+          <span class="ikon-kotak" th:classappend="${statistik.melewatiSla > 0} ? 'merah' : 'hijau'"><svg class="ikon" aria-hidden="true"><use th:href="${statistik.melewatiSla > 0} ? '/img/ikon.svg#triangle-alert' : '/img/ikon.svg#circle-check'"></use></svg></span>
+          <span><span class="angka" th:text="${statistik.melewatiSla}">0</span><span class="label">Melewati SLA</span><small>Target: 0</small></span>
+        </div>
+      </section>
+      <form class="baris bungkus mb-16" th:action="@{/verifikator}" method="get" role="search">
+        <div class="isian-bungkus baris-cari">
+          <label for="cari" class="visually-hidden">Cari nomor permohonan atau nama badan hukum</label>
+          <input class="isian" id="cari" name="cari" th:value="${cari}" placeholder="Cari nomor permohonan atau nama badan hukum">
+          <svg class="ikon ikon-isian" aria-hidden="true"><use href="/img/ikon.svg#search"></use></svg>
+        </div>
+        <label for="otomatis" class="visually-hidden">Hasil pemeriksaan otomatis</label>
+        <select class="isian lebar-auto" id="otomatis" name="otomatis" data-kirim-otomatis>
+          <option value="" th:selected="${otomatis == null or otomatis == ''}">Semua hasil otomatis</option>
+          <option value="lulus" th:selected="${otomatis == 'lulus'}">Semua pemeriksaan lulus</option>
+          <option value="catatan" th:selected="${otomatis == 'catatan'}">Ada catatan</option>
+        </select>
+        <button class="tombol-kedua" type="submit">Terapkan</button>
+        <a class="tombol-hantu" th:href="@{/verifikator}"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#refresh-cw"></use></svg>Atur ulang</a>
+      </form>
+      <section class="kartu kartu-flush">
+        <div class="tabel-bungkus">
+          <table class="tabel">
+            <thead><tr><th>Sisa waktu</th><th>Nomor</th><th>Badan hukum</th><th>Layanan</th><th>Pemeriksaan otomatis</th><th>Pengaju</th><th><span class="visually-hidden">Aksi</span></th></tr></thead>
+            <tbody>
+              <tr th:each="a, st : ${antrean}">
+                <td>
+                  <span class="lencana" th:classappend="${a.lewat() or a.mendesak()} ? 'merah' : (${a.sisa.toHours() < 6} ? 'kuning' : 'biru')">
+                    <svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#timer"></use></svg><span th:text="${@fmt.durasi(a.sisa)}">1 j 15 m</span>
+                  </span>
+                </td>
+                <td class="tebal nowrap" th:text="${a.nomor}">PMH</td>
+                <td><span class="utama-sel" th:text="${a.namaPerseroan}">PT</span><span class="sub" th:if="${a.sedangDiperiksaOleh != null}" th:text="'Sedang diperiksa ' + ${a.sedangDiperiksaOleh}"></span></td>
+                <td th:text="${a.layanan}">Pendirian</td>
+                <td>
+                  <span class="lencana hijau" th:if="${a.cekLulus == a.cekTotal}"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#circle-check"></use></svg><span th:text="${a.cekLulus} + ' dari ' + ${a.cekTotal} + ' lulus'"></span></span>
+                  <span class="lencana kuning" th:unless="${a.cekLulus == a.cekTotal}"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#circle-alert"></use></svg><span th:text="${a.cekLulus} + ' dari ' + ${a.cekTotal} + ' lulus'"></span></span>
+                </td>
+                <td class="nowrap" th:text="${a.pengaju}">R. D. Kusuma</td>
+                <td class="kanan"><a th:class="${st.first} ? 'tombol tombol-kecil' : 'tombol-kedua tombol-kecil'" th:href="@{/verifikator/permohonan/{n}(n=${a.nomor})}">Periksa</a></td>
+              </tr>
+              <tr th:if="${antrean.isEmpty()}"><td colspan="7" class="kosong">Tidak ada permohonan di antrean. Semua berkas sudah diputuskan.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="kaki-tabel"><span th:text="'Menampilkan ' + ${antrean.size()} + ' permohonan'">Menampilkan</span><span>Sisa waktu dihitung dalam jam kerja (08.00 sampai 16.00 WIB)</span></div>
+      </section>
+    </main>
+    <footer th:replace="~{fragmen/tata-letak :: kaki}"></footer>
+  </div>
+</div>
+</body>
+</html>

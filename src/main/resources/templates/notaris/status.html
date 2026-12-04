@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmen/tata-letak :: kepala(${s.namaPerseroan})}"></head>
+<body>
+<div class="aplikasi">
+  <aside th:replace="~{fragmen/tata-letak :: samping('permohonan')}"></aside>
+  <div class="utama">
+    <header th:replace="~{fragmen/tata-letak :: atas}"></header>
+    <main class="isi">
+      <span th:if="${pantau}" th:data-pantau-status="@{/notaris/permohonan/{n}/versi(n=${p.nomorPermohonan})}" th:data-versi="${versi}"></span>
+      <div class="kepala-halaman">
+        <div>
+          <div class="kepala-judul">
+            <h1 th:text="${s.namaPerseroan}">PT</h1>
+            <span th:replace="~{fragmen/tata-letak :: lencana(${p.statusPermohonan})}"></span>
+          </div>
+          <p th:text="${p.nomorPermohonan} + ' · ' + ${p.jenisLayanan.label} + (${p.tanggalDiajukan != null} ? ' · diajukan ' + ${@fmt.waktuPanjang(p.tanggalDiajukan)} : '')">PMH</p>
+        </div>
+      </div>
+      <ol th:replace="~{fragmen/tata-letak :: langkah(${langkah})}"></ol>
+      <div th:replace="~{fragmen/tata-letak :: pesan}"></div>
+
+      <div class="grid grid-utama-samping-lebar">
+        <section class="kartu">
+          <h2 class="mb-16">Riwayat proses</h2>
+          <ol th:replace="~{fragmen/linimasa :: linimasa(${riwayat})}"></ol>
+          <div class="pemberitahuan sukses mt-24" th:if="${durasiTotal != null}">
+            <svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#timer"></use></svg>
+            <div><b th:text="'Selesai dalam ' + ${@fmt.durasiPanjang(durasiTotal)}">Selesai</b>
+              <span th:text="${durasiKerja.isZero()} ? 'Diproses di luar jam kerja sehingga tidak memakai waktu SLA. Target layanan: paling lama 1 hari kerja.' : 'Memakai ' + ${@fmt.durasiPanjang(durasiKerja)} + ' jam kerja dari target 1 hari kerja (sejak PNBP lunas sampai SK ditandatangani).'"></span></div>
+          </div>
+        </section>
+
+        <aside class="kartu">
+          <th:block th:if="${sk != null}">
+            <h2>Dokumen keluaran</h2>
+            <div class="baris mt-16">
+              <svg class="ikon ikon-biru" aria-hidden="true"><use href="/img/ikon.svg#file-text"></use></svg>
+              <div><b th:text="${sk.jenisSk == 'PENGESAHAN_PENDIRIAN_PT'} ? 'SK Pengesahan Badan Hukum' : 'Sertifikat Pendaftaran PT Perorangan'">SK</b>
+                <div class="kecil redup" th:text="${sk.nomorSk}">nomor</div></div>
+            </div>
+            <div class="baris mt-16">
+              <img class="qr" th:src="@{/qr/sk.png(nomor=${sk.nomorSk})}" alt="Kode QR verifikasi keaslian SK">
+              <p class="kecil redup">Pindai QR untuk memeriksa keaslian dokumen di halaman verifikasi publik.</p>
+            </div>
+            <a class="tombol tombol-penuh mt-16" th:href="@{/notaris/permohonan/{n}/sk.pdf(n=${p.nomorPermohonan})}"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#download"></use></svg>Unduh SK (PDF/A)</a>
+            <button class="tombol-kedua tombol-penuh mt-12" type="button" th:attr="data-salin=${tautanVerifikasi}"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#copy"></use></svg><span data-label>Salin tautan verifikasi</span></button>
+            <div class="baris mt-24" th:if="${s.nib != null}">
+              <svg class="ikon ikon-biru" aria-hidden="true"><use href="/img/ikon.svg#landmark"></use></svg>
+              <div><b>Nomor Induk Berusaha (OSS)</b><div class="kecil redup" th:text="${s.nib}">NIB</div></div>
+            </div>
+            <a class="tebal baris mt-16" th:href="@{/profil/{id}(id=${s.idPerseroan})}" target="_blank" rel="noopener"><svg class="ikon ikon-kecil" aria-hidden="true"><use href="/img/ikon.svg#external-link"></use></svg>Lihat profil publik</a>
+          </th:block>
+
+          <th:block th:if="${sk == null and p.statusPermohonan.name() == 'MENUNGGU_PEMBAYARAN'}">
+            <h2>Pembayaran PNBP pengesahan</h2>
+            <p class="redup kecil mt-8">Validasi identitas lulus. Bayar kode billing berikut; setelah lunas, berkas langsung masuk antrean verifikasi.</p>
+            <th:block th:if="${tagihan != null}">
+              <div class="kotak-kode mt-16">
+                <div><div class="kecil redup">Kode billing SIMPONI</div><div class="kode-besar mono" th:text="${@fmt.kodeBilling(tagihan.kodeBilling)}">kode</div></div>
+                <button class="tombol-kedua tombol-kecil" type="button" th:attr="data-salin=${tagihan.kodeBilling}"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#copy"></use></svg><span data-label>Salin</span></button>
+              </div>
+              <dl class="dd mt-16"><dt>Nominal</dt><dd th:text="${@fmt.rupiah(tagihan.nominal)}">Rp</dd><dt>Berlaku sampai</dt><dd th:text="${@fmt.waktu(tagihan.tanggalKedaluwarsa)}">waktu</dd></dl>
+              <a class="tombol-kedua tombol-penuh mt-16" target="_blank" rel="noopener" th:href="@{/simulasi/bank(kode=${tagihan.kodeBilling})}"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#external-link"></use></svg>Bayar di simulasi bank</a>
+            </th:block>
+            <p class="redup mt-16" th:if="${tagihan == null}">Kode billing sedang diterbitkan SIMPONI.</p>
+          </th:block>
+
+          <th:block th:if="${sk == null and (p.statusPermohonan.name() == 'DIAJUKAN' or p.statusPermohonan.name() == 'DISETUJUI')}">
+            <h2 th:text="${p.statusPermohonan.name() == 'DIAJUKAN'} ? 'Pemeriksaan otomatis berjalan' : 'SK sedang diterbitkan'">Proses</h2>
+            <div class="baris mt-16"><svg class="ikon ikon-biru" aria-hidden="true"><use href="/img/ikon.svg#loader"></use></svg>
+              <p class="redup" th:text="${p.statusPermohonan.name() == 'DIAJUKAN'} ? 'NIK dipadankan ke Dukcapil dan NPWP/KSWP dicek ke DJP. Bila layanan mitra sedang lambat, pemeriksaan diantrekan dan dilanjutkan otomatis.' : 'SK disusun sebagai PDF/A, disegel dengan TTE instansi, lalu NIB diminta ke OSS.'">ket</p></div>
+            <p class="kecil redup mt-16">Halaman ini diperbarui otomatis.</p>
+          </th:block>
+
+          <th:block th:if="${sk == null and p.statusPermohonan.name() == 'DALAM_VERIFIKASI'}">
+            <h2>Sedang diverifikasi</h2>
+            <div class="kotak-sla mt-16" th:classappend="${sisaSla.isNegative()} ? 'merah'">
+              <svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#timer"></use></svg>
+              <div><div class="label">Sisa waktu layanan (jam kerja)</div><b th:text="${@fmt.durasi(sisaSla)}">6 j 40 m</b></div>
+            </div>
+            <p class="kecil redup mt-16">Target layanan paling lama 1 hari kerja (08.00 sampai 16.00 WIB, Senin sampai Jumat) sejak PNBP lunas.</p>
+          </th:block>
+
+          <th:block th:if="${p.statusPermohonan.name() == 'DIKEMBALIKAN'}">
+            <h2>Perlu perbaikan</h2>
+            <div class="pemberitahuan peringatan mt-16" th:if="${keputusan != null}">
+              <svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#triangle-alert"></use></svg>
+              <div><b>Catatan verifikator</b><span th:text="${keputusan.catatan}">catatan</span></div>
+            </div>
+            <p class="kecil redup mt-16">PNBP yang sudah dibayar tetap berlaku. Setelah diperbaiki, ajukan kembali dengan TTE; berkas kembali ke antrean verifikasi.</p>
+            <a class="tombol tombol-penuh mt-16" th:href="@{/notaris/permohonan/{n}/data(n=${p.nomorPermohonan})}"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#pencil"></use></svg>Perbaiki data</a>
+            <a class="tombol-kedua tombol-penuh mt-12" th:href="@{/notaris/permohonan/{n}/tinjau(n=${p.nomorPermohonan})}">Tinjau dan ajukan ulang</a>
+          </th:block>
+
+          <th:block th:if="${p.statusPermohonan.name() == 'DITOLAK'}">
+            <h2>Permohonan ditolak</h2>
+            <div class="pemberitahuan galat mt-16" th:if="${keputusan != null}">
+              <svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#circle-x"></use></svg>
+              <div><b>Alasan penolakan</b><span th:text="${keputusan.catatan}">catatan</span></div>
+            </div>
+            <p class="kecil redup mt-16">Nama perseroan dilepas kembali. Anda dapat mengajukan permohonan baru.</p>
+            <a class="tombol-kedua tombol-penuh mt-16" th:href="@{/notaris/pendirian/baru}">Buat permohonan baru</a>
+          </th:block>
+
+          <div class="mt-24" th:if="${tagihanLunas != null}">
+            <p class="kecil redup" th:text="'PNBP pengesahan ' + ${@fmt.rupiah(tagihanLunas.nominal)} + ' lunas · NTPN ' + ${tagihanLunas.ntpn}">PNBP</p>
+          </div>
+          <a class="tebal baris mt-12" th:href="@{/notaris/permohonan/{n}/akta.pdf(n=${p.nomorPermohonan})}"><svg class="ikon ikon-kecil" aria-hidden="true"><use href="/img/ikon.svg#file-text"></use></svg>Unduh salinan akta</a>
+        </aside>
+      </div>
+      <a class="tombol-kedua mt-24" th:href="@{/notaris}"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#arrow-left"></use></svg>Kembali ke dasbor</a>
+    </main>
+    <footer th:replace="~{fragmen/tata-letak :: kaki}"></footer>
+  </div>
+</div>
+</body>
+</html>

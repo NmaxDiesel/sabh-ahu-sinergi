@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<body>
+<ol th:fragment="linimasa(riwayat)" class="linimasa">
+  <li th:each="r : ${riwayat}">
+    <span class="jam" th:text="${@fmt.waktuRingkas(r.waktu)}">09.58</span>
+    <span class="titik" th:classappend="${r.warna == 'hijau'} ? '' : ${r.warna}"></span>
+    <div><b th:text="${r.judul}">Judul</b><small th:text="${r.keterangan}">Keterangan</small></div>
+  </li>
+  <li th:if="${riwayat.isEmpty()}"><span class="jam">-</span><span class="titik abu"></span><div><b>Belum ada riwayat</b></div></li>
+</ol>
+</body>
+</html>

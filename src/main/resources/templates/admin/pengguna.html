@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmen/tata-letak :: kepala('Pengguna')}"></head>
+<body>
+<div class="aplikasi">
+  <aside th:replace="~{fragmen/tata-letak :: samping('pengguna')}"></aside>
+  <div class="utama">
+    <header th:replace="~{fragmen/tata-letak :: atas}"></header>
+    <main class="isi">
+      <div class="kepala-halaman"><div><h1>Pengguna</h1><p>Akun semua peran. Peran menentukan portal yang dapat dibuka (RBAC). Perubahan status tercatat di jejak audit.</p></div></div>
+      <div th:replace="~{fragmen/tata-letak :: pesan}"></div>
+      <section class="kartu kartu-flush"><div class="tabel-bungkus">
+        <table class="tabel">
+          <thead><tr><th>Nama</th><th>Nama pengguna</th><th>Peran</th><th>Unit kerja</th><th>Terdaftar</th><th>Status</th><th></th></tr></thead>
+          <tbody><tr th:each="u : ${daftar}">
+            <td><span class="utama-sel" th:text="${u.namaLengkap}">Nama</span><span class="sub" th:text="${u.email}">email</span></td>
+            <td class="mono" th:text="${u.username}">user</td>
+            <td th:text="${u.peran.label}">Peran</td>
+            <td class="kecil redup" th:text="${u.unitKerja != null} ? ${u.unitKerja} : '-'">unit</td>
+            <td class="nowrap" th:text="${@fmt.tanggalPendek(u.tanggalDaftar)}">tgl</td>
+            <td><span class="lencana" th:classappend="${u.statusAkun == 'AKTIF'} ? 'hijau' : 'merah'" th:text="${u.statusAkun == 'AKTIF'} ? 'Aktif' : 'Nonaktif'">Aktif</span></td>
+            <td class="kanan">
+              <form th:if="${u.idPengguna != pengguna.idPengguna}" th:action="@{/admin/pengguna/{id}/status(id=${u.idPengguna})}" method="post">
+                <input type="hidden" name="status" th:value="${u.statusAkun == 'AKTIF'} ? 'NONAKTIF' : 'AKTIF'">
+                <button class="tombol-kedua tombol-kecil" type="submit" th:text="${u.statusAkun == 'AKTIF'} ? 'Nonaktifkan' : 'Aktifkan'">Ubah</button>
+              </form>
+            </td>
+          </tr></tbody>
+        </table></div>
+      </section>
+    </main>
+    <footer th:replace="~{fragmen/tata-letak :: kaki}"></footer>
+  </div>
+</div>
+</body>
+</html>

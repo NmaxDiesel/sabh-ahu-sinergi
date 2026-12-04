@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmen/tata-letak :: kepala('Pembayaran PNBP')}"></head>
+<body>
+<div class="aplikasi">
+  <aside th:replace="~{fragmen/tata-letak :: samping('pembayaran')}"></aside>
+  <div class="utama">
+    <header th:replace="~{fragmen/tata-letak :: atas}"></header>
+    <main class="isi">
+      <div class="kepala-halaman">
+        <div><h1>Pembayaran PNBP</h1><p>Kode billing SIMPONI untuk setiap permohonan. Pelunasan dikonfirmasi otomatis oleh MPN G3, tanpa unggah bukti bayar.</p></div>
+        <a class="tombol-kedua" th:href="@{/simulasi/bank}" target="_blank" rel="noopener"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#external-link"></use></svg>Buka simulasi bank</a>
+      </div>
+      <div class="grid grid-utama-samping">
+        <section class="kartu kartu-flush">
+          <div class="tabel-bungkus">
+            <table class="tabel">
+              <thead><tr><th>Kode billing</th><th>Untuk</th><th class="kanan">Nominal</th><th>Status</th><th>Keterangan</th></tr></thead>
+              <tbody>
+                <tr th:each="t : ${tagihan}">
+                  <td class="mono tebal nowrap" th:text="${@fmt.kodeBilling(t.kodeBilling)}">kode</td>
+                  <td>
+                    <a class="utama-sel" th:href="@{/notaris/permohonan/{n}(n=${nomorTerkait[t.kodeBilling]})}" th:text="${namaPerseroan[t.kodeBilling]}">PT</a>
+                    <span class="sub" th:text="${t.nomorPemesanan != null} ? 'Persetujuan pemakaian nama' : 'Pengesahan badan hukum'">jenis</span>
+                  </td>
+                  <td class="kanan nowrap" th:text="${@fmt.rupiah(t.nominal)}">Rp</td>
+                  <td>
+                    <span class="lencana hijau" th:if="${t.lunas}"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#circle-check"></use></svg>Lunas</span>
+                    <span class="lencana kuning" th:if="${t.belumBayar}"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#clock"></use></svg>Belum dibayar</span>
+                    <span class="lencana netral" th:if="${!t.lunas and !t.belumBayar}"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#circle-x"></use></svg>Kedaluwarsa</span>
+                  </td>
+                  <td class="kecil redup">
+                    <span th:if="${t.lunas}" th:text="'NTPN ' + ${t.ntpn} + ' · ' + ${@fmt.waktu(t.tanggalBayar)}">NTPN</span>
+                    <span th:if="${t.belumBayar}" th:text="'Berlaku s.d. ' + ${@fmt.waktu(t.tanggalKedaluwarsa)}">Berlaku</span>
+                    <span th:if="${!t.lunas and !t.belumBayar}">Kode baru diterbitkan otomatis</span>
+                  </td>
+                </tr>
+                <tr th:if="${tagihan.isEmpty()}"><td colspan="5" class="kosong">Belum ada tagihan.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <aside class="kartu kartu-flush">
+          <div class="kartu-kepala"><div><h2>Tarif PNBP</h2><p>Tarif layanan badan hukum yang berlaku (lihat catatan asumsi di dokumentasi).</p></div></div>
+          <table class="tabel tabel-padat mt-8">
+            <tbody><tr th:each="t : ${tarif}"><td th:text="${t.uraianTarif}">uraian</td><td class="kanan nowrap tebal" th:text="${@fmt.rupiah(t.tarif)}">Rp</td></tr></tbody>
+          </table>
+        </aside>
+      </div>
+    </main>
+    <footer th:replace="~{fragmen/tata-letak :: kaki}"></footer>
+  </div>
+</div>
+</body>
+</html>

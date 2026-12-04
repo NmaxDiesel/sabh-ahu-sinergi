@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmen/tata-letak :: kepala(${p.nomorPermohonan})}"></head>
+<body>
+<div class="aplikasi">
+  <aside th:replace="~{fragmen/tata-letak :: samping('antrean')}"></aside>
+  <div class="utama">
+    <header th:replace="~{fragmen/tata-letak :: atas}"></header>
+    <main class="isi">
+      <a class="tebal baris mb-16" th:href="@{/verifikator}"><svg class="ikon ikon-kecil" aria-hidden="true"><use href="/img/ikon.svg#arrow-left"></use></svg>Kembali ke antrean</a>
+      <div class="kepala-halaman">
+        <div>
+          <div class="kepala-judul"><h1 th:text="${s.namaPerseroan}">PT</h1><span th:replace="~{fragmen/tata-letak :: lencana(${p.statusPermohonan})}"></span></div>
+          <p th:text="${p.nomorPermohonan} + ' · ' + ${p.jenisLayanan.label} + (${s.perorangan} ? ' (PT Perorangan)' : '') + ' · ' + (${notaris != null} ? 'notaris ' + ${notaris.namaNotaris} : 'pemohon ' + ${pemohon?.namaLengkap}) + (${p.tanggalDiajukan != null} ? ' · diajukan ' + ${@fmt.waktu(p.tanggalDiajukan)} : '')">PMH</p>
+        </div>
+        <div class="kotak-sla" th:if="${sisaSla != null}" th:classappend="${sisaSla.isNegative() or sisaSla.toHours() < 2} ? 'merah'">
+          <svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#timer"></use></svg>
+          <div><div class="label">Sisa waktu layanan</div><b th:text="${@fmt.durasiPanjang(sisaSla)}">6 jam 40 menit</b></div>
+        </div>
+      </div>
+      <div th:replace="~{fragmen/tata-letak :: pesan}"></div>
+
+      <div class="grid grid-utama-samping-lebar">
+        <div class="tumpuk">
+          <section class="kartu">
+            <h2>Pemeriksaan otomatis</h2>
+            <ul class="daftar-garis mt-8">
+              <li th:each="c : ${cek}">
+                <svg class="ikon" th:classappend="${c.lulus} ? 'ikon-hijau' : 'ikon-merah'" aria-hidden="true"><use th:href="${c.lulus} ? '/img/ikon.svg#circle-check' : '/img/ikon.svg#circle-x'"></use></svg>
+                <div class="isi-butir"><span class="tebal" th:text="${c.judul}">judul</span><small th:text="${c.sumber} + (${c.waktu != null} ? ' · ' + ${@fmt.waktuRingkas(c.waktu)} : '') + (${c.keterangan != null and c.keterangan != ''} ? ' · ' + ${c.keterangan} : '')">sumber</small></div>
+                <span class="lencana hijau" th:if="${c.lulus}"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#circle-check"></use></svg>Lulus</span>
+                <span class="lencana merah" th:unless="${c.lulus}"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#circle-x"></use></svg>Belum lulus</span>
+              </li>
+            </ul>
+          </section>
+          <section class="kartu" th:if="${bisaDiputuskan}">
+            <h2>Pemeriksaan substansi oleh verifikator</h2>
+            <div class="tumpuk-kecil mt-16">
+              <label class="centang" th:each="b, st : ${butir}">
+                <input type="checkbox" name="butir" form="form-keputusan" th:value="${st.count}" th:checked="${butirTadi != null and butirTadi.contains(st.count)}">
+                <span><span th:text="${b}">Butir</span>
+                  <small class="redup" th:if="${st.count == 1}" th:text="' Dihitung sistem: ' + ${@fmt.persen(s.persenModalDisetor)}"></small></span>
+              </label>
+            </div>
+          </section>
+          <section class="kartu">
+            <h2 class="mb-16">Data permohonan</h2>
+            <dl class="dl-kiri">
+              <dt>Kedudukan dan alamat</dt><dd th:text="${s.alamatLengkap}">alamat</dd>
+              <dt>Modal dasar</dt><dd th:text="${@fmt.rupiah(s.modalDasar)}">Rp</dd>
+              <dt>Modal disetor</dt><dd th:text="${@fmt.rupiah(s.modalDisetor)} + ' (' + ${@fmt.persen(s.persenModalDisetor)} + ')'">Rp</dd>
+              <dt>Nominal per lembar</dt><dd th:text="${@fmt.rupiah(s.nilaiNominalSaham)}">Rp</dd>
+            </dl>
+            <h3 class="mt-24">Pengurus</h3>
+            <table class="tabel tabel-padat mt-8">
+              <thead><tr><th>Nama</th><th>NIK</th><th>Jabatan</th><th>Dukcapil</th><th>KSWP</th></tr></thead>
+              <tbody><tr th:each="o : ${pengurus}"><td class="tebal" th:text="${o.nama}">Nama</td><td class="mono" th:text="${o.nik}">NIK</td><td th:text="${o.namaJabatan}">Jabatan</td>
+                <td><span th:replace="~{fragmen/wizard :: padan(${o.statusPadan})}"></span></td><td><span th:replace="~{fragmen/wizard :: kswp(${o.statusKswp})}"></span></td></tr></tbody>
+            </table>
+            <p class="kecil redup mt-8">NIK ditampilkan lengkap untuk verifikator. Akses halaman ini tercatat di jejak audit.</p>
+            <h3 class="mt-24">Pemegang saham</h3>
+            <table class="tabel tabel-padat mt-8">
+              <thead><tr><th>Nama</th><th class="kanan">Lembar</th><th class="kanan">Nilai</th><th class="kanan">Persentase</th></tr></thead>
+              <tbody><tr th:each="x : ${saham}"><td class="tebal" th:text="${x.nama}">Nama</td><td class="kanan" th:text="${@fmt.angka(x.lembar)}">1</td><td class="kanan" th:text="${@fmt.rupiah(x.nilai)}">Rp</td><td class="kanan" th:text="${@fmt.persen(x.persen)}">%</td></tr></tbody>
+            </table>
+            <h3 class="mt-24">Pemilik manfaat</h3>
+            <ul class="daftar-garis">
+              <li th:each="b : ${bo}"><div class="isi-butir"><span class="tebal" th:text="${b.nama}">Nama</span><small th:text="${#strings.listJoin(b.kriteria.![label], '; ')}">kriteria</small></div></li>
+            </ul>
+            <h3 class="mt-24">Kegiatan usaha</h3>
+            <ul class="daftar-garis">
+              <li th:each="k : ${kbli}"><span class="lencana biru" th:text="${k.kodeKbli}">kode</span><div class="isi-butir" th:text="${k.judulKbli}">judul</div></li>
+            </ul>
+          </section>
+        </div>
+        <div class="tumpuk">
+          <section class="kartu">
+            <h2>Akta pendirian</h2>
+            <th:block th:if="${akta != null}">
+              <img class="pratinjau-gambar mt-16" th:src="@{/verifikator/permohonan/{n}/akta.png(n=${p.nomorPermohonan})}" alt="Pratinjau halaman pertama akta pendirian">
+              <p class="kecil redup mt-12">
+                <span th:text="'Akta No. ' + ${akta.nomorAkta} + ' · ' + ${@fmt.tanggalPendek(akta.tanggalAkta)} + (${halamanAkta != null} ? ' · ' + ${halamanAkta} + ' halaman' : '')"></span>
+                <span th:if="${hashCocok == true}" class="ikon-hijau"> · hash SHA-256 cocok</span>
+                <span th:if="${hashCocok == false}" class="ikon-merah"> · hash SHA-256 TIDAK cocok</span>
+              </p>
+              <a class="tombol-kedua tombol-penuh mt-16" target="_blank" rel="noopener" th:href="@{/verifikator/permohonan/{n}/akta.pdf(n=${p.nomorPermohonan})}"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#monitor"></use></svg>Buka berdampingan</a>
+            </th:block>
+            <p class="redup mt-16" th:if="${akta == null}">Tidak ada akta (PT Perorangan menggunakan pernyataan pendirian elektronik).</p>
+          </section>
+          <section class="kartu">
+            <h2 class="mb-16">Riwayat proses</h2>
+            <ol th:replace="~{fragmen/linimasa :: linimasa(${riwayat})}"></ol>
+          </section>
+        </div>
+      </div>
+
+      <section class="kartu mt-24" th:if="${bisaDiputuskan}">
+        <h2>Keputusan</h2>
+        <form id="form-keputusan" class="formulir mt-16" th:action="@{/verifikator/permohonan/{n}/putuskan(n=${p.nomorPermohonan})}" method="post">
+          <div class="bidang">
+            <label for="catatan">Catatan untuk notaris (wajib bila dikembalikan atau ditolak)</label>
+            <textarea class="isian" id="catatan" name="catatan" maxlength="1000" placeholder="Tulis catatan atau pilih alasan cepat di bawah." th:text="${catatanTadi}"></textarea>
+            <div class="baris bungkus">
+              <button class="chip" type="button" th:each="a : ${alasanCepat}" th:attr="data-sisip=${a}" data-target="catatan"><svg class="ikon ikon-kecil" aria-hidden="true"><use href="/img/ikon.svg#plus"></use></svg><span th:text="${a}">Alasan</span></button>
+            </div>
+          </div>
+          <div class="baris bungkus">
+            <span class="kecil redup">Setujui hanya bila keempat butir substansi dicentang dan pemeriksaan otomatis lulus.</span>
+            <span class="kanan-aksi baris">
+              <button class="tombol-kedua" type="submit" name="keputusan" value="KEMBALIKAN"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#undo-2"></use></svg>Kembalikan</button>
+              <button class="tombol-tolak" type="submit" name="keputusan" value="TOLAK"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#circle-x"></use></svg>Tolak</button>
+              <button class="tombol" type="submit" name="keputusan" value="SETUJUI"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#circle-check"></use></svg>Setujui dan terbitkan SK</button>
+            </span>
+          </div>
+        </form>
+      </section>
+      <section class="kartu mt-24" th:if="${!bisaDiputuskan and !keputusan.isEmpty()}">
+        <h2>Keputusan tercatat</h2>
+        <ul class="daftar-garis mt-8">
+          <li th:each="v : ${keputusan}"><div class="isi-butir"><span class="tebal" th:text="${v.hasil}">hasil</span><small th:text="${@fmt.waktu(v.waktuSelesai)} + (${v.catatan != null} ? ' · ' + ${v.catatan} : '')">waktu</small></div></li>
+        </ul>
+      </section>
+    </main>
+    <footer th:replace="~{fragmen/tata-letak :: kaki}"></footer>
+  </div>
+</div>
+</body>
+</html>

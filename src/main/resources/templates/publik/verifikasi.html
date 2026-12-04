@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmen/tata-letak :: kepala('Verifikasi dokumen')}"></head>
+<body>
+<header th:replace="~{fragmen/tata-letak :: publikAtas('verifikasi')}"></header>
+<main class="publik-isi">
+  <section class="pahlawan">
+    <h1>Verifikasi keaslian SK</h1>
+    <p>Cocokkan nomor SK atau berkas PDF dengan arsip SABH. Dokumen asli memiliki hash SHA-256 yang sama persis dengan arsip.</p>
+  </section>
+
+  <div class="pemberitahuan galat mb-24" role="alert" th:if="${pesanGalat}">
+    <svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#circle-alert"></use></svg><div th:text="${pesanGalat}">Galat</div>
+  </div>
+
+  <section class="mb-24" th:if="${diperiksa}" aria-live="polite">
+    <div class="pemberitahuan sukses" th:if="${sk != null}">
+      <svg class="ikon ikon-besar" aria-hidden="true"><use href="/img/ikon.svg#shield-check"></use></svg>
+      <div>
+        <b th:text="${modeBerkas} ? 'Dokumen asli: hash berkas cocok dengan arsip SABH' : 'SK terdaftar di arsip SABH'">Dokumen asli</b>
+        <span th:text="${sk.namaPerseroan} + ' · ' + ${sk.nomorSk}">Nama</span>
+      </div>
+    </div>
+    <div class="pemberitahuan galat" th:if="${sk == null}">
+      <svg class="ikon ikon-besar" aria-hidden="true"><use href="/img/ikon.svg#circle-x"></use></svg>
+      <div>
+        <b th:text="${modeBerkas} ? 'Tidak cocok: berkas tidak terdaftar atau telah diubah' : 'Nomor SK tidak ditemukan'">Tidak cocok</b>
+        <span th:text="${modeBerkas} ? 'Hash berkas yang diunggah tidak sama dengan SK mana pun di arsip SABH. Jangan gunakan dokumen ini sebagai bukti legalitas.' : 'Periksa kembali penulisan nomor SK, termasuk titik dan kata TAHUN.'">Keterangan</span>
+      </div>
+    </div>
+    <div class="kartu mt-16" th:if="${sk != null}">
+      <dl class="dl-kiri">
+        <dt>Nama perseroan</dt><dd class="tebal"><a th:href="@{/profil/{id}(id=${sk.idPerseroan})}" th:text="${sk.namaPerseroan}">PT</a></dd>
+        <dt>Nomor SK</dt><dd th:text="${sk.nomorSk}">SK</dd>
+        <dt>Jenis</dt><dd th:text="${sk.jenisSk == 'PENGESAHAN_PENDIRIAN_PT'} ? 'Keputusan pengesahan pendirian PT' : 'Sertifikat pendaftaran PT Perorangan'">Jenis</dd>
+        <dt>Ditandatangani</dt><dd th:text="${@fmt.waktuPanjang(sk.tanggalSk)} + ' WIB'">Tanggal</dd>
+        <dt>Status</dt><dd><span class="lencana hijau" th:if="${sk.status == 'BERLAKU'}">Berlaku</span><span class="lencana merah" th:unless="${sk.status == 'BERLAKU'}">Dicabut</span></dd>
+        <dt>Tanda tangan elektronik</dt>
+        <dd>
+          <span class="lencana hijau" th:if="${tteSah == true}"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#badge-check"></use></svg>Valid menurut BSrE (simulasi)</span>
+          <span class="lencana merah" th:if="${tteSah == false}">Tidak valid</span>
+          <span class="lencana kuning" th:if="${tteSah == null}">BSrE sedang tidak dapat dihubungi</span>
+          <span class="kecil redup" th:text="' Sertifikat ' + ${sk.nomorSeri}"></span>
+        </dd>
+        <dt>Hash arsip (SHA-256)</dt><dd class="hash" th:text="${sk.hashDokumen}">hash</dd>
+        <dt th:if="${hashBerkas != null}">Hash berkas Anda</dt><dd th:if="${hashBerkas != null}" class="hash" th:text="${hashBerkas}">hash</dd>
+      </dl>
+    </div>
+    <div class="kartu mt-16" th:if="${sk == null and hashBerkas != null}">
+      <dl class="dl-kiri"><dt>Berkas</dt><dd th:text="${namaBerkas}">nama</dd><dt>Hash berkas (SHA-256)</dt><dd class="hash" th:text="${hashBerkas}">hash</dd></dl>
+    </div>
+  </section>
+
+  <div class="grid grid-2">
+    <section class="kartu">
+      <h2>Dengan nomor SK atau kode QR</h2>
+      <p class="redup mt-8">Memindai QR pada SK dengan kamera ponsel akan membuka halaman ini dan langsung memeriksa nomornya.</p>
+      <form class="formulir mt-16" th:action="@{/verifikasi/sk}" method="get">
+        <div class="bidang">
+          <label for="nomor">Nomor SK</label>
+          <input class="isian" id="nomor" name="nomor" th:value="${nomor}" placeholder="AHU-0093412.AH.01.01.TAHUN 2026" required>
+        </div>
+        <button class="tombol" type="submit">Periksa nomor SK</button>
+      </form>
+    </section>
+    <section class="kartu">
+      <h2>Dengan berkas PDF (pencocokan hash)</h2>
+      <p class="redup mt-8">Unggah berkas SK. Sistem menghitung hash SHA-256 dan mencocokkannya dengan arsip. Satu karakter yang diubah membuat hash berbeda.</p>
+      <form class="formulir mt-16" th:action="@{/verifikasi/berkas}" method="post" enctype="multipart/form-data">
+        <div class="bidang">
+          <label for="berkas">Berkas SK (PDF)</label>
+          <input class="isian" id="berkas" name="berkas" type="file" accept="application/pdf" required>
+        </div>
+        <button class="tombol" type="submit">Cocokkan berkas</button>
+      </form>
+    </section>
+  </div>
+</main>
+<footer th:replace="~{fragmen/tata-letak :: publikKaki}"></footer>
+</body>
+</html>

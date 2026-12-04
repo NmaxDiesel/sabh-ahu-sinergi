@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmen/tata-letak :: kepala('Pemilik manfaat')}"></head>
+<body>
+<div class="aplikasi">
+  <aside th:replace="~{fragmen/tata-letak :: samping('pendirian')}"></aside>
+  <div class="utama">
+    <header th:replace="~{fragmen/tata-letak :: atas}"></header>
+    <main class="isi">
+      <th:block th:replace="~{fragmen/wizard :: kepala('Pemilik manfaat', 'Langkah 4 dari 6 · orang yang benar-benar menikmati hasil atau mengendalikan perseroan')}"></th:block>
+      <div class="pemberitahuan mb-24" th:if="${!disarankan.isEmpty()}">
+        <svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#info"></use></svg>
+        <div>
+          <b th:text="'Sistem menyarankan ' + ${disarankan.size()} + ' orang'">Sistem menyarankan</b>
+          <span><th:block th:each="d, st : ${disarankan}"><th:block th:text="${d.nama} + ' (' + ${@fmt.persen(d.persen)} + ')'"></th:block><th:block th:unless="${st.last}" th:text="${st.count == disarankan.size() - 1} ? ' dan ' : ', '"></th:block></th:block>
+            memiliki saham lebih dari 25%, sehingga memenuhi kriteria pemilik manfaat (Perpres 13/2018). Periksa dan centang kriteria lain bila ada.</span>
+        </div>
+      </div>
+      <div class="pemberitahuan peringatan mb-24" th:if="${calon.isEmpty()}">
+        <svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#triangle-alert"></use></svg>
+        <div>Isi pemegang saham di langkah 3 terlebih dahulu, atau tambahkan pemilik manfaat yang bukan pemegang saham di bawah.</div>
+      </div>
+      <form id="form-bo" th:action="@{/notaris/permohonan/{n}/pemilik-manfaat(n=${p.nomorPermohonan})}" method="post">
+        <div class="grid grid-2">
+          <fieldset class="kartu-orang" th:each="c : ${calon}">
+            <legend class="visually-hidden" th:text="'Kriteria untuk ' + ${c.value}">Kriteria</legend>
+            <div class="kepala-orang">
+              <span class="avatar avatar-terang" th:text="${@fmt.inisial(c.value)}">BS</span>
+              <div><b th:text="${c.value}">Nama</b>
+                <small th:text="'NIK ' + ${@fmt.nik(c.key)} + (${jabatan.containsKey(c.key)} ? ' · ' + ${jabatan.get(c.key)} : '') + (${persen.containsKey(c.key)} ? ' · saham ' + ${@fmt.persen(persen.get(c.key))} : ' · bukan pemegang saham')">NIK</small></div>
+            </div>
+            <p class="label mb-16">Kriteria yang terpenuhi</p>
+            <div class="tumpuk-kecil">
+              <label class="centang" th:each="k : ${kriteria}">
+                <input type="checkbox" name="kriteria" th:value="${c.key} + ':' + ${k.name()}"
+                       th:checked="${terpilih.containsKey(c.key) and terpilih.get(c.key).contains(k)}">
+                <span th:text="${k.label}">Kriteria</span>
+              </label>
+            </div>
+          </fieldset>
+        </div>
+      </form>
+      <details class="tambah-baris" th:open="${calon.isEmpty()}">
+        <summary><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#plus"></use></svg>Tambah pemilik manfaat lain</summary>
+        <form class="formulir" th:action="@{/notaris/permohonan/{n}/pemilik-manfaat/tambah(n=${p.nomorPermohonan})}" method="post">
+          <p class="kecil redup">Untuk orang yang mengendalikan perseroan tanpa memiliki saham, misalnya lewat perjanjian atau hubungan keluarga.</p>
+          <div class="baris-isian-2">
+            <div class="bidang"><label for="nikBo" class="wajib">NIK</label><input class="isian mono" id="nikBo" name="nik" inputmode="numeric" maxlength="16" pattern="\d{16}" required data-pesan-galat="NIK harus 16 digit angka."></div>
+            <div class="bidang"><label for="namaBo" class="wajib">Nama sesuai KTP</label><input class="isian" id="namaBo" name="nama" required maxlength="150"></div>
+          </div>
+          <div><button class="tombol-kedua" type="submit">Tambahkan calon</button></div>
+        </form>
+      </details>
+    </main>
+    <div class="baris-aksi">
+      <div th:replace="~{fragmen/wizard :: simpanOtomatis}"></div>
+      <div class="kanan-aksi">
+        <a class="tombol-kedua" th:href="@{/notaris/permohonan/{n}/data(n=${p.nomorPermohonan})}">Kembali</a>
+        <button class="tombol-kedua" type="submit" form="form-bo" name="lanjut" value="simpan">Simpan</button>
+        <button class="tombol" type="submit" form="form-bo" name="lanjut" value="tinjau">Lanjut ke tinjauan<svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#arrow-right"></use></svg></button>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

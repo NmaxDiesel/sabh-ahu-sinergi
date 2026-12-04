@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmen/tata-letak :: kepala('Beranda pelaku usaha')}"></head>
+<body class="ponsel-latar">
+<main class="ponsel">
+  <header th:replace="~{fragmen/ponsel :: atasBeranda}"></header>
+  <div class="ponsel-isi">
+    <th:block th:replace="~{fragmen/ponsel :: pesan}"></th:block>
+    <p class="tebal" th:text="${@fmt.sapaan()} + ', ' + ${pengguna.namaDepan}">Halo</p>
+    <section class="kartu-ponsel sukses-ponsel" th:if="${sah != null}">
+      <div class="baris"><svg class="ikon ikon-hijau" aria-hidden="true"><use href="/img/ikon.svg#badge-check"></use></svg><b th:text="${perseroanSah.namaPerseroan}">PT</b></div>
+      <p class="kecil redup mt-8" th:text="'Terdaftar · NIB ' + (${perseroanSah.nib != null} ? ${perseroanSah.nib} : 'sedang terbit')">NIB</p>
+      <a class="tombol-kedua tombol-penuh mt-12" th:href="@{/umk/selesai/{n}(n=${sah.nomorPermohonan})}">Lihat sertifikat dan NIB</a>
+    </section>
+    <section class="kartu-ponsel" th:if="${berjalan != null}">
+      <div class="baris-antara"><b th:text="${perseroanBerjalan.namaPerseroan}">PT</b><span th:replace="~{fragmen/tata-letak :: lencana(${berjalan.statusPermohonan})}"></span></div>
+      <p class="kecil redup mt-8" th:text="${berjalan.nomorPermohonan} + ' · diperbarui ' + ${@fmt.waktu(berjalan.diperbaruiPada)}">nomor</p>
+      <a class="tombol tombol-penuh mt-12" th:href="@{/umk/ringkasan/{n}(n=${berjalan.nomorPermohonan})}">Lanjutkan pendaftaran</a>
+    </section>
+    <section class="pahlawan-ponsel" th:if="${berjalan == null}">
+      <h2>Daftarkan PT Perorangan dari ponsel</h2>
+      <p>Untuk usaha mikro dan kecil. Tanpa notaris, biaya PNBP Rp50.000, selesai di hari yang sama.</p>
+      <span class="pil"><svg class="ikon ikon-kecil" aria-hidden="true"><use href="/img/ikon.svg#timer"></use></svg>Sekitar 15 menit</span>
+    </section>
+    <section class="kartu-ponsel latar-abu" th:if="${berjalan == null}">
+      <h3>Siapkan dulu</h3>
+      <ul class="daftar-ikon mt-12">
+        <li><svg class="ikon redup" aria-hidden="true"><use href="/img/ikon.svg#id-card"></use></svg>KTP elektronik (NIK Anda)</li>
+        <li><svg class="ikon redup" aria-hidden="true"><use href="/img/ikon.svg#smartphone"></use></svg>Nomor ponsel aktif</li>
+        <li><svg class="ikon redup" aria-hidden="true"><use href="/img/ikon.svg#mail"></use></svg>Alamat email</li>
+        <li><svg class="ikon redup" aria-hidden="true"><use href="/img/ikon.svg#store"></use></svg>Gambaran kegiatan usaha</li>
+      </ul>
+    </section>
+    <section th:if="${berjalan == null}">
+      <h3>Empat langkah</h3>
+      <ol class="langkah-bayar mt-12">
+        <li><span class="nomor-urut">1</span><span>Masuk dengan NIK (sudah, padan Dukcapil)</span></li>
+        <li><span class="nomor-urut">2</span><span>Pilih kegiatan usaha</span></li>
+        <li><span class="nomor-urut">3</span><span>Isi modal dan alamat</span></li>
+        <li><span class="nomor-urut">4</span><span>Bayar, lalu unduh sertifikat dan NIB</span></li>
+      </ol>
+    </section>
+  </div>
+  <div class="ponsel-bawah">
+    <a th:if="${berjalan == null}" class="tombol tombol-penuh" th:href="@{/umk/kegiatan}">Mulai daftar</a>
+    <a class="tengah tebal" th:href="@{/umk/status}">Cek status pendaftaran</a>
+  </div>
+</main>
+</body>
+</html>

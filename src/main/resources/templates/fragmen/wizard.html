@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Kepala halaman wizard pendirian: judul, keterangan langkah, indikator langkah, dan pesan -->
+<th:block th:fragment="kepala(judul, keterangan)">
+  <div class="kepala-halaman">
+    <div>
+      <h1 th:text="${judul}">Judul</h1>
+      <p th:text="${keterangan}">Langkah</p>
+    </div>
+    <th:block th:if="${p != null}"><span th:replace="~{fragmen/tata-letak :: lencana(${p.statusPermohonan})}"></span></th:block>
+  </div>
+  <ol th:replace="~{fragmen/tata-letak :: langkah(${langkah})}"></ol>
+  <div class="pemberitahuan peringatan mb-24" th:if="${keputusan != null}" role="alert">
+    <svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#triangle-alert"></use></svg>
+    <div><b>Dikembalikan verifikator untuk perbaikan</b><span th:text="${keputusan.catatan}">Catatan</span>
+      <span class="kecil" th:text="' (' + ${@fmt.waktu(keputusan.waktuSelesai)} + ')'"></span></div>
+  </div>
+  <div th:replace="~{fragmen/tata-letak :: pesan}"></div>
+</th:block>
+
+<!-- Status pemadanan NIK dan KSWP -->
+<span th:fragment="padan(status)" class="lencana" th:classappend="${status.name() == 'PADAN'} ? 'hijau' : (${status.name() == 'TIDAK_PADAN'} ? 'merah' : (${status.name() == 'DIANTREKAN'} ? 'kuning' : 'netral'))">
+  <svg class="ikon" aria-hidden="true"><use th:href="${status.name() == 'PADAN'} ? '/img/ikon.svg#circle-check' : (${status.name() == 'TIDAK_PADAN'} ? '/img/ikon.svg#circle-x' : (${status.name() == 'DIANTREKAN'} ? '/img/ikon.svg#hourglass' : '/img/ikon.svg#loader'))"></use></svg>
+  <span th:text="${status.name() == 'PADAN'} ? 'Padan' : (${status.name() == 'TIDAK_PADAN'} ? 'Tidak padan' : (${status.name() == 'DIANTREKAN'} ? 'Diantrekan' : 'Sedang diperiksa'))">Padan</span>
+</span>
+<span th:fragment="kswp(status)" class="lencana" th:classappend="${status == 'VALID'} ? 'hijau' : (${status == 'TIDAK_VALID'} ? 'merah' : 'netral')">
+  <svg class="ikon" aria-hidden="true"><use th:href="${status == 'VALID'} ? '/img/ikon.svg#circle-check' : (${status == 'TIDAK_VALID'} ? '/img/ikon.svg#circle-x' : '/img/ikon.svg#circle-dashed')"></use></svg>
+  <span th:text="${status == 'VALID'} ? 'KSWP valid' : (${status == 'TIDAK_VALID'} ? 'KSWP tidak valid' : 'Menunggu hasil NIK')">KSWP</span>
+</span>
+
+<!-- Baris aksi bawah -->
+<div th:fragment="simpanOtomatis" class="simpan-otomatis">
+  <svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#cloud-check"></use></svg>
+  <span th:text="${tersimpan != null} ? 'Tersimpan otomatis ' + ${@fmt.jam(tersimpan)} : 'Isian tersimpan otomatis'">Tersimpan</span>
+</div>
+</body>
+</html>

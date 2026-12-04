@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmen/tata-letak :: kepala('Permintaan akses data')}"></head>
+<body>
+<div class="aplikasi">
+  <aside th:replace="~{fragmen/tata-letak :: samping('aph')}"></aside>
+  <div class="utama">
+    <header th:replace="~{fragmen/tata-letak :: atas}"></header>
+    <main class="isi isi-sempit">
+      <div class="kepala-halaman"><div><h1 th:text="${profil.nama}">PT</h1><p th:text="'SK ' + ${profil.nomorSk} + ' · ' + ${profil.kabKota}">SK</p></div></div>
+      <div th:replace="~{fragmen/tata-letak :: pesan}"></div>
+      <div class="grid grid-2">
+        <section class="kartu">
+          <h2>Dasar permintaan</h2>
+          <p class="redup kecil mt-8">Data pemilik manfaat tersimpan terenkripsi. Isian ini dicatat di jejak audit bersama nama akun dan waktu akses.</p>
+          <form class="formulir mt-16" th:action="@{/aph/perseroan/{id}(id=${profil.idPerseroan})}" method="post">
+            <div class="bidang"><label for="nomorSurat" class="wajib">Nomor surat permintaan atau laporan polisi</label>
+              <input class="isian" id="nomorSurat" name="nomorSurat" required minlength="5" maxlength="100" th:value="${nomorSurat}" data-pesan-galat="Isi nomor surat permintaan (minimal 5 karakter)." placeholder="B/123/XI/2026/Dittipideksus"></div>
+            <div class="bidang"><label for="tujuan" class="wajib">Tujuan penggunaan data</label>
+              <textarea class="isian" id="tujuan" name="tujuan" required minlength="15" maxlength="500" th:text="${tujuan}" data-pesan-galat="Jelaskan tujuan penggunaan data (minimal 15 karakter)." placeholder="Penyelidikan dugaan tindak pidana pencucian uang ..."></textarea></div>
+            <button class="tombol" type="submit"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#key-round"></use></svg>Buka data pemilik manfaat</button>
+          </form>
+        </section>
+        <section class="kartu">
+          <h2>Data publik</h2>
+          <dl class="dl-kiri mt-16">
+            <dt>Alamat</dt><dd th:text="${profil.alamat}">alamat</dd>
+            <dt>Modal disetor</dt><dd th:text="${@fmt.rupiah(profil.modalDisetor)}">Rp</dd>
+            <dt>NIB</dt><dd th:text="${profil.nib}">NIB</dd>
+            <dt>Notaris</dt><dd th:text="${profil.namaNotaris != null} ? ${profil.namaNotaris} : '-'">notaris</dd>
+          </dl>
+        </section>
+      </div>
+    </main>
+    <footer th:replace="~{fragmen/tata-letak :: kaki}"></footer>
+  </div>
+</div>
+</body>
+</html>

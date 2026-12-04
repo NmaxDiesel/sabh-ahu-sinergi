@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmen/tata-letak :: kepala('Tinjau dan TTE')}"></head>
+<body>
+<div class="aplikasi">
+  <aside th:replace="~{fragmen/tata-letak :: samping('pendirian')}"></aside>
+  <div class="utama">
+    <header th:replace="~{fragmen/tata-letak :: atas}"></header>
+    <main class="isi">
+      <th:block th:replace="~{fragmen/wizard :: kepala('Tinjau dan tanda tangani', 'Langkah 5 dari 6 · periksa ringkasan sebelum mengajukan')}"></th:block>
+      <div class="grid grid-utama-samping-lebar">
+        <div class="tumpuk">
+          <div class="pemberitahuan sukses" th:if="${validasiTerakhir != null and validasiTerakhir.padan}">
+            <svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#circle-check"></use></svg>
+            <div th:text="'Validasi NIK ' + ${validasiTerakhir.namaLengkap} + ' selesai pukul ' + ${@fmt.jam(validasiTerakhir.waktuPadanDukcapil)} + ': padan'">Validasi</div>
+          </div>
+          <section class="kartu">
+            <h2>Ringkasan permohonan</h2>
+            <ul class="daftar-garis mt-8">
+              <li>
+                <svg class="ikon ikon-hijau" aria-hidden="true"><use href="/img/ikon.svg#circle-check"></use></svg>
+                <div class="isi-butir"><b>Data perseroan</b><small th:text="${s.namaPerseroan} + ' · ' + ${s.kabKota} + ' · modal disetor ' + ${@fmt.rupiah(s.modalDisetor)}">data</small></div>
+                <a class="tebal" th:href="@{/notaris/permohonan/{n}/data(n=${p.nomorPermohonan})} + '#data-perseroan'">Ubah</a>
+              </li>
+              <li>
+                <svg class="ikon ikon-hijau" aria-hidden="true"><use href="/img/ikon.svg#circle-check"></use></svg>
+                <div class="isi-butir"><b th:text="'Pengurus (' + ${pengurus.size()} + ' orang)'">Pengurus</b>
+                  <small th:text="${#lists.isEmpty(pengurus)} ? 'Belum diisi' : ${#strings.listJoin(pengurus.![nama + ' (' + namaJabatan + ')'], ', ')}">nama</small></div>
+                <a class="tebal" th:href="@{/notaris/permohonan/{n}/data(n=${p.nomorPermohonan})} + '#pengurus'">Ubah</a>
+              </li>
+              <li>
+                <svg class="ikon ikon-hijau" aria-hidden="true"><use href="/img/ikon.svg#circle-check"></use></svg>
+                <div class="isi-butir"><b th:text="'Pemegang saham (' + ${saham.size()} + ' orang)'">Saham</b>
+                  <small th:text="${#strings.listJoin(saham.![nama + ' ' + @fmt.persen(persen)], ', ')}">saham</small></div>
+                <a class="tebal" th:href="@{/notaris/permohonan/{n}/data(n=${p.nomorPermohonan})} + '#saham'">Ubah</a>
+              </li>
+              <li>
+                <svg class="ikon ikon-hijau" aria-hidden="true"><use href="/img/ikon.svg#circle-check"></use></svg>
+                <div class="isi-butir"><b th:text="'Pemilik manfaat (' + ${bo.size()} + ' orang)'">BO</b>
+                  <small th:text="${#lists.isEmpty(bo)} ? 'Belum ditetapkan' : ${#strings.listJoin(bo.![nama], ' dan ')}">bo</small></div>
+                <a class="tebal" th:href="@{/notaris/permohonan/{n}/pemilik-manfaat(n=${p.nomorPermohonan})}">Ubah</a>
+              </li>
+              <li>
+                <svg class="ikon ikon-hijau" aria-hidden="true"><use href="/img/ikon.svg#circle-check"></use></svg>
+                <div class="isi-butir"><b th:text="'Kegiatan usaha (' + ${kbli.size()} + ' KBLI)'">KBLI</b>
+                  <small th:text="${#strings.listJoin(kbli.![kodeKbli + ' ' + judulKbli], '; ')}">kbli</small></div>
+                <a class="tebal" th:href="@{/notaris/permohonan/{n}/data(n=${p.nomorPermohonan})} + '#kbli'">Ubah</a>
+              </li>
+              <li>
+                <svg class="ikon ikon-hijau" aria-hidden="true"><use href="/img/ikon.svg#circle-check"></use></svg>
+                <div class="isi-butir"><b>Akta pendirian</b>
+                  <small th:text="${akta != null} ? 'Akta No. ' + ${akta.nomorAkta} + ' tanggal ' + ${@fmt.tanggal(akta.tanggalAkta)} + (${infoAkta != null} ? ' · PDF ' + ${@fmt.ukuranBerkas(infoAkta.ukuran)} : '') : 'Belum diunggah'">akta</small></div>
+                <a class="tebal" th:href="@{/notaris/permohonan/{n}/data(n=${p.nomorPermohonan})} + '#akta'">Ubah</a>
+              </li>
+              <li>
+                <svg class="ikon ikon-hijau" aria-hidden="true"><use href="/img/ikon.svg#circle-check"></use></svg>
+                <div class="isi-butir"><b>Pembayaran PNBP</b>
+                  <small th:text="${tagihanNama != null} ? 'PNBP nama lunas (NTPN ' + ${tagihanNama.ntpn} + '). PNBP pengesahan ditagih setelah validasi.' : 'PNBP nama belum lunas'">pnbp</small></div>
+                <a class="tebal" th:href="@{/notaris/permohonan/{n}/pembayaran(n=${p.nomorPermohonan})}">Lihat</a>
+              </li>
+            </ul>
+          </section>
+          <section class="kartu">
+            <h2>Pemeriksaan aturan bisnis</h2>
+            <p class="redup kecil mt-8">Dijalankan ulang setiap kali halaman dibuka. Semua butir harus lulus sebelum diajukan.</p>
+            <ul class="daftar-garis mt-8">
+              <li th:each="c : ${cek}">
+                <svg class="ikon" th:classappend="${c.lulus} ? 'ikon-hijau' : 'ikon-merah'" aria-hidden="true"><use th:href="${c.lulus} ? '/img/ikon.svg#circle-check' : '/img/ikon.svg#circle-x'"></use></svg>
+                <div class="isi-butir"><span class="tebal" th:text="${c.uraian}">uraian</span><small th:text="${c.keterangan}">ket</small></div>
+                <span class="lencana netral" th:text="${c.kode}">BR</span>
+              </li>
+            </ul>
+          </section>
+        </div>
+        <aside class="kartu">
+          <h2>Tanda tangan elektronik</h2>
+          <div class="baris mt-16">
+            <span class="avatar avatar-terang" th:text="${@fmt.inisial(notaris.namaNotaris)}">RD</span>
+            <div><b th:text="${notaris.namaNotaris}">Nama</b><div class="kecil redup" th:text="'Notaris · ' + ${notaris.kedudukan}">Notaris</div></div>
+          </div>
+          <span class="lencana hijau mt-12" th:if="${sertifikatBerlaku}"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#shield-check"></use></svg><span th:text="'Sertifikat BSrE aktif s.d. ' + ${@fmt.tanggalPendek(notaris.tanggalAkhirSertifikat)}"></span></span>
+          <span class="lencana merah mt-12" th:unless="${sertifikatBerlaku}"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#triangle-alert"></use></svg><span th:text="'Sertifikat BSrE kedaluwarsa sejak ' + ${@fmt.tanggalPendek(notaris.tanggalAkhirSertifikat)}"></span></span>
+          <form class="formulir mt-16" th:action="@{/notaris/permohonan/{n}/ajukan(n=${p.nomorPermohonan})}" method="post">
+            <div class="bidang">
+              <label for="passphrase" class="wajib">Passphrase TTE</label>
+              <div class="isian-bungkus">
+                <input class="isian" id="passphrase" name="passphrase" type="password" autocomplete="off" required data-pesan-galat="Masukkan passphrase TTE.">
+                <button class="lihat-sandi" type="button" data-lihat-sandi="passphrase" aria-label="Tampilkan passphrase" aria-pressed="false"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#eye"></use></svg></button>
+              </div>
+              <span class="bantuan-isian">Passphrase tidak disimpan oleh SABH. Demo: tte2026.</span>
+            </div>
+            <label class="centang"><input type="checkbox" name="setuju" value="true" required data-pesan-galat="Centang pernyataan ini untuk melanjutkan.">
+              <span>Saya menyatakan data yang diajukan sesuai akta dan dokumen asli.</span></label>
+            <button class="tombol tombol-penuh" type="submit" th:disabled="${!siap}"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#pen-line"></use></svg>Tanda tangani dan ajukan</button>
+            <p class="kecil redup" th:if="${siap}">Setelah diajukan, data dikunci sampai ada keputusan verifikasi.</p>
+            <p class="bantuan-isian merah" th:unless="${siap}">Masih ada butir pemeriksaan yang belum lulus. Lengkapi dulu sebelum mengajukan.</p>
+          </form>
+          <a class="tebal mt-16 baris" th:href="@{/notaris/permohonan/{n}/pemilik-manfaat(n=${p.nomorPermohonan})}"><svg class="ikon ikon-kecil" aria-hidden="true"><use href="/img/ikon.svg#arrow-left"></use></svg>Kembali ke pemilik manfaat</a>
+          <details class="konfirmasi mt-24" th:if="${p.statusPermohonan.name() == 'DRAF'}">
+            <summary class="tombol-tautan merah kecil">Batalkan draf ini</summary>
+            <div class="isi-konfirmasi">
+              <p class="kecil">Draf dan pemesanan namanya akan dilepas. PNBP nama yang sudah dibayar tidak dikembalikan.</p>
+              <form class="mt-8" th:action="@{/notaris/permohonan/{n}/batalkan(n=${p.nomorPermohonan})}" method="post"><button class="tombol-tolak tombol-kecil" type="submit">Ya, batalkan draf</button></form>
+            </div>
+          </details>
+        </aside>
+      </div>
+    </main>
+    <footer th:replace="~{fragmen/tata-letak :: kaki}"></footer>
+  </div>
+</div>
+</body>
+</html>

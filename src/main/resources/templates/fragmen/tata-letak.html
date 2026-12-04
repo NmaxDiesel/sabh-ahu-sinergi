@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="kepala(judul)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Prototipe Sistem Administrasi Badan Hukum (SABH / AHU-Sinergi)">
+  <title th:text="${judul} + ' · SABH / AHU-Sinergi'">SABH / AHU-Sinergi</title>
+  <link rel="icon" type="image/svg+xml" th:href="@{/img/favicon.svg}">
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+  <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+
+<!-- Navigasi samping untuk portal notaris, verifikator, APH, dan admin -->
+<aside class="samping" th:fragment="samping(menu)">
+  <a class="merek" th:href="@{/beranda}">
+    <span class="logo"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#scale"></use></svg></span>
+    <span><b>SABH</b><span>AHU-Sinergi</span></span>
+  </a>
+  <nav aria-label="Menu utama">
+    <ul class="menu" th:if="${pengguna.peran.name() == 'NOTARIS'}">
+      <li><a th:href="@{/notaris}" th:classappend="${menu == 'dasbor'} ? 'aktif'"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#layout-grid"></use></svg>Dasbor</a></li>
+      <li><a th:href="@{/notaris/pendirian/baru}" th:classappend="${menu == 'pendirian'} ? 'aktif'"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#file-plus"></use></svg>Pendirian PT</a></li>
+      <li><a th:href="@{/notaris/permohonan}" th:classappend="${menu == 'permohonan'} ? 'aktif'"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#folder-open"></use></svg>Permohonan saya</a></li>
+      <li><a th:href="@{/notaris/pembayaran}" th:classappend="${menu == 'pembayaran'} ? 'aktif'"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#credit-card"></use></svg>Pembayaran PNBP</a></li>
+      <li><a th:href="@{/notaris/tte}" th:classappend="${menu == 'tte'} ? 'aktif'"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#pen-line"></use></svg>Tanda tangan elektronik</a></li>
+      <li><a th:href="@{/bantuan}" th:classappend="${menu == 'bantuan'} ? 'aktif'"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#circle-help"></use></svg>Bantuan</a></li>
+    </ul>
+    <ul class="menu" th:if="${pengguna.peran.name() == 'VERIFIKATOR'}">
+      <li><a th:href="@{/verifikator}" th:classappend="${menu == 'antrean'} ? 'aktif'"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#inbox"></use></svg>Antrean verifikasi</a></li>
+      <li><a th:href="@{/verifikator/riwayat}" th:classappend="${menu == 'riwayat'} ? 'aktif'"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#list-checks"></use></svg>Riwayat keputusan</a></li>
+      <li><a th:href="@{/verifikator/kinerja}" th:classappend="${menu == 'kinerja'} ? 'aktif'"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#chart-column"></use></svg>Kinerja SLA</a></li>
+      <li><a th:href="@{/bantuan}" th:classappend="${menu == 'bantuan'} ? 'aktif'"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#circle-help"></use></svg>Bantuan</a></li>
+    </ul>
+    <ul class="menu" th:if="${pengguna.peran.name() == 'APH'}">
+      <li><a th:href="@{/aph}" th:classappend="${menu == 'aph'} ? 'aktif'"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#search"></use></svg>Data badan hukum</a></li>
+      <li><a th:href="@{/bantuan}" th:classappend="${menu == 'bantuan'} ? 'aktif'"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#circle-help"></use></svg>Bantuan</a></li>
+    </ul>
+    <ul class="menu" th:if="${pengguna.peran.name() == 'ADMIN'}">
+      <li><a th:href="@{/admin}" th:classappend="${menu == 'dasbor'} ? 'aktif'"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#layout-grid"></use></svg>Dasbor sistem</a></li>
+      <li><a th:href="@{/admin/pengguna}" th:classappend="${menu == 'pengguna'} ? 'aktif'"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#users"></use></svg>Pengguna</a></li>
+      <li><a th:href="@{/admin/audit}" th:classappend="${menu == 'audit'} ? 'aktif'"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#scroll-text"></use></svg>Jejak audit</a></li>
+      <li><a th:href="@{/admin/event}" th:classappend="${menu == 'event'} ? 'aktif'"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#activity"></use></svg>Pemantauan event</a></li>
+      <li><a th:href="@{/admin/integrasi}" th:classappend="${menu == 'integrasi'} ? 'aktif'"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#plug"></use></svg>Log integrasi</a></li>
+      <li><a th:href="@{/admin/simulator}" th:classappend="${menu == 'simulator'} ? 'aktif'"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#sliders-horizontal"></use></svg>Simulator mitra</a></li>
+      <li><a th:href="@{/admin/tarif}" th:classappend="${menu == 'tarif'} ? 'aktif'"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#receipt"></use></svg>Tarif PNBP</a></li>
+      <li><a th:href="@{/admin/laporan}" th:classappend="${menu == 'laporan'} ? 'aktif'"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#file-chart-column"></use></svg>Laporan</a></li>
+      <li><a th:href="@{/admin/pesan}" th:classappend="${menu == 'pesan'} ? 'aktif'"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#mail"></use></svg>Pesan keluar</a></li>
+      <li><a th:href="@{/admin/basis-data}" th:classappend="${menu == 'basis-data'} ? 'aktif'"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#database"></use></svg>Basis data</a></li>
+    </ul>
+  </nav>
+  <div class="samping-bawah">
+    <span class="avatar" th:text="${@fmt.inisial(pengguna.namaLengkap)}">RD</span>
+    <div>
+      <div class="nama" th:text="${pengguna.namaLengkap.split(',')[0]}">Ratna Dewi Kusuma</div>
+      <div class="peran" th:text="${pengguna.peran.label}">Notaris</div>
+    </div>
+    <form th:action="@{/keluar}" method="post">
+      <button class="tombol-keluar" type="submit" aria-label="Keluar" title="Keluar"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#log-out"></use></svg></button>
+    </form>
+  </div>
+  <p class="label-prototipe">Prototipe akademik · seluruh data fiktif</p>
+</aside>
+
+<!-- Bilah atas: remah roti, peringatan gangguan mitra, bantuan, dan notifikasi -->
+<header class="atas" th:fragment="atas">
+  <button class="tombol-menu" type="button" data-buka-menu aria-label="Buka menu"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#menu"></use></svg></button>
+  <nav class="remah" aria-label="Lokasi halaman">
+    <th:block th:each="r, st : ${remah}">
+      <a th:if="${!st.last and r.url != null}" th:href="${r.url}" th:text="${r.label}">Induk</a>
+      <span th:if="${!st.last and r.url == null}" th:text="${r.label}">Induk</span>
+      <svg th:if="${!st.last}" class="ikon ikon-kecil" aria-hidden="true"><use href="/img/ikon.svg#chevron-right"></use></svg>
+      <span th:if="${st.last}" class="ini" th:text="${r.label}">Halaman</span>
+    </th:block>
+  </nav>
+  <div class="atas-kanan">
+    <span class="chip-gangguan" th:each="m : ${mitraBermasalah}" th:if="${pengguna.peran.name() != 'APH'}">
+      <svg class="ikon ikon-kecil" aria-hidden="true"><use href="/img/ikon.svg#triangle-alert"></use></svg>
+      <span th:text="${m.nama} + (${m.keadaan.name() == 'TERTUTUP'} ? ' lambat' : ' terganggu') + ', proses diantrekan'">Dukcapil lambat, validasi diantrekan</span>
+    </span>
+    <a class="tautan-bantuan" th:href="@{/bantuan}"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#circle-help"></use></svg>Bantuan</a>
+    <a class="lonceng" th:href="@{/notifikasi}" th:attr="aria-label=${jumlahNotifikasi > 0} ? ${jumlahNotifikasi} + ' notifikasi belum dibaca' : 'Notifikasi'">
+      <svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#bell"></use></svg>
+      <span class="titik" th:if="${jumlahNotifikasi > 0}"></span>
+    </a>
+  </div>
+</header>
+
+<!-- Pesan hasil tindakan (flash) -->
+<th:block th:fragment="pesan">
+  <div class="pemberitahuan sukses mb-24" role="status" th:if="${pesanSukses}">
+    <svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#circle-check"></use></svg>
+    <div th:text="${pesanSukses}">Berhasil disimpan.</div>
+  </div>
+  <div class="pemberitahuan galat mb-24" role="alert" th:if="${pesanGalat}">
+    <svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#circle-alert"></use></svg>
+    <div><b>Belum dapat diproses</b><span th:text="${pesanGalat}">Pesan galat</span></div>
+  </div>
+</th:block>
+
+<!-- Lencana status permohonan -->
+<span th:fragment="lencana(status)" class="lencana" th:classappend="${status.warna}">
+  <svg class="ikon" aria-hidden="true"><use th:href="'/img/ikon.svg#' + ${status.ikon}"></use></svg>
+  <span th:text="${status.label}">Status</span>
+</span>
+
+<!-- Ikon Lucide dari sprite -->
+<svg th:fragment="ikon(n)" class="ikon" aria-hidden="true"><use th:href="'/img/ikon.svg#' + ${n}"></use></svg>
+
+<!-- Langkah proses -->
+<ol th:fragment="langkah(daftar)" class="langkah" th:classappend="${daftar.size() == 4} ? 'n-4' : (${daftar.size() == 5} ? 'n-5')" aria-label="Langkah proses">
+  <li th:each="l, st : ${daftar}" th:class="${l.kelas}" th:attr="aria-current=${l.kelas == 'aktif'} ? 'step'">
+    <a th:if="${l.url != null}" class="tautan-langkah" th:href="${l.url}">
+      <span class="bulatan">
+        <svg th:if="${l.kelas == 'selesai'}" class="ikon ikon-kecil" aria-hidden="true"><use href="/img/ikon.svg#check"></use></svg>
+        <svg th:if="${l.kelas == 'menunggu'}" class="ikon ikon-kecil" aria-hidden="true"><use href="/img/ikon.svg#clock"></use></svg>
+        <th:block th:if="${l.kelas != 'selesai' and l.kelas != 'menunggu'}" th:text="${st.count}">1</th:block>
+      </span>
+      <span class="judul-langkah" th:text="${l.judul}">Langkah</span>
+      <span class="ket-langkah" th:text="${l.keterangan}">Keterangan</span>
+    </a>
+    <th:block th:if="${l.url == null}">
+      <span class="bulatan">
+        <svg th:if="${l.kelas == 'selesai'}" class="ikon ikon-kecil" aria-hidden="true"><use href="/img/ikon.svg#check"></use></svg>
+        <svg th:if="${l.kelas == 'menunggu'}" class="ikon ikon-kecil" aria-hidden="true"><use href="/img/ikon.svg#clock"></use></svg>
+        <th:block th:if="${l.kelas != 'selesai' and l.kelas != 'menunggu'}" th:text="${st.count}">1</th:block>
+      </span>
+      <span class="judul-langkah" th:text="${l.judul}">Langkah</span>
+      <span class="ket-langkah" th:text="${l.keterangan}">Keterangan</span>
+    </th:block>
+  </li>
+</ol>
+
+<!-- Kaki halaman aplikasi -->
+<footer class="kaki-halaman" th:fragment="kaki">
+  SABH / AHU-Sinergi · Prototipe tugas RPLL S2 Ilmu Komputer · Seluruh nama, NIK, kode billing, dan nomor SK adalah data contoh.
+  Integrasi Dukcapil, DJP, SIMPONI, BSrE, dan OSS disimulasikan.
+</footer>
+
+<!-- Bilah atas portal publik -->
+<header class="publik-atas" th:fragment="publikAtas(menu)">
+  <a class="merek" th:href="@{/}">
+    <span class="logo"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#scale"></use></svg></span>
+    <span><b>AHU-Sinergi</b></span>
+  </a>
+  <nav class="publik-nav" aria-label="Menu publik">
+    <a th:href="@{/}" th:classappend="${menu == 'cari'} ? 'aktif'">Cari badan hukum</a>
+    <a th:href="@{/verifikasi}" th:classappend="${menu == 'verifikasi'} ? 'aktif'">Verifikasi dokumen</a>
+    <a th:href="@{/panduan}" th:classappend="${menu == 'panduan'} ? 'aktif'">Panduan</a>
+  </nav>
+  <a th:if="${pengguna == null}" class="tombol-kedua" th:href="@{/masuk}">Masuk</a>
+  <a th:if="${pengguna != null}" class="tombol-kedua" th:href="@{/beranda}">Ke portal saya</a>
+</header>
+
+<footer class="publik-kaki" th:fragment="publikKaki">
+  <p>Prototipe akademik SABH / AHU-Sinergi (tugas RPLL S2 Ilmu Komputer). Bukan layanan resmi Kementerian Hukum; seluruh data adalah data contoh.</p>
+</footer>
+
+</body>
+</html>

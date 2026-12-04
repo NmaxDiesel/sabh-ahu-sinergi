@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmen/tata-letak :: kepala('Data pemilik manfaat')}"></head>
+<body>
+<div class="aplikasi">
+  <aside th:replace="~{fragmen/tata-letak :: samping('aph')}"></aside>
+  <div class="utama">
+    <header th:replace="~{fragmen/tata-letak :: atas}"></header>
+    <main class="isi isi-sempit">
+      <div class="kepala-halaman"><div><h1 th:text="${data.data.namaPerseroan}">PT</h1>
+        <p th:text="'SK ' + ${data.nomorSk} + ' · NIB ' + ${data.nib} + ' · dibuka berdasarkan surat ' + ${nomorSurat}">SK</p></div></div>
+      <div class="pemberitahuan peringatan mb-24">
+        <svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#shield"></use></svg>
+        <div><b>Data pribadi terbatas</b><span>Akses ini tercatat di jejak audit. Gunakan hanya untuk tujuan yang disebutkan dalam permintaan.</span></div>
+      </div>
+      <section class="kartu kartu-flush">
+        <div class="kartu-kepala"><h2>Pemilik manfaat</h2></div>
+        <table class="tabel mt-16">
+          <thead><tr><th>Nama</th><th>NIK</th><th>Kriteria</th></tr></thead>
+          <tbody><tr th:each="b : ${data.data.pemilikManfaat}"><td class="utama-sel" th:text="${b.nama}">Nama</td><td class="mono" th:text="${b.nik}">NIK</td>
+            <td class="kecil" th:text="${#strings.listJoin(b.kriteria, '; ')}">kriteria</td></tr></tbody>
+        </table>
+      </section>
+      <section class="kartu kartu-flush">
+        <div class="kartu-kepala"><h2>Pengurus dan pemegang saham</h2></div>
+        <table class="tabel mt-16">
+          <thead><tr><th>Nama</th><th>NIK</th><th>Peran</th></tr></thead>
+          <tbody>
+            <tr th:each="o : ${data.data.pengurus}"><td class="utama-sel" th:text="${o.nama}">Nama</td><td class="mono" th:text="${o.nik}">NIK</td><td th:text="${o.jabatan}">Jabatan</td></tr>
+            <tr th:each="x : ${data.data.pemegangSaham}"><td class="utama-sel" th:text="${x.nama}">Nama</td><td class="mono" th:text="${x.nik}">NIK</td><td th:text="'Pemegang saham ' + ${@fmt.persen(x.persen)}">Saham</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <a class="tombol-kedua mt-24" th:href="@{/aph}">Kembali ke pencarian</a>
+    </main>
+    <footer th:replace="~{fragmen/tata-letak :: kaki}"></footer>
+  </div>
+</div>
+</body>
+</html>

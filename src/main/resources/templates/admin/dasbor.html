@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmen/tata-letak :: kepala('Dasbor sistem')}"></head>
+<body>
+<div class="aplikasi">
+  <aside th:replace="~{fragmen/tata-letak :: samping('dasbor')}"></aside>
+  <div class="utama">
+    <header th:replace="~{fragmen/tata-letak :: atas}"></header>
+    <main class="isi">
+      <div class="kepala-halaman"><div><h1>Dasbor sistem</h1><p>Ringkasan kesehatan modul, event, integrasi, dan data. Seluruh angka dihitung langsung dari basis data.</p></div></div>
+      <div th:replace="~{fragmen/tata-letak :: pesan}"></div>
+      <section class="grid grid-4 mb-24">
+        <a class="kartu kartu-stat" th:href="@{/admin/event}"><span class="ikon-kotak"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#activity"></use></svg></span>
+          <span><span class="angka" th:text="${event['SELESAI']}">0</span><span class="label">Event selesai diproses</span><small th:text="${event['BARU'] + event['COBA_ULANG']} + ' antre · ' + ${event['DLQ']} + ' di DLQ'">antre</small></span></a>
+        <a class="kartu kartu-stat" th:href="@{/admin/audit}"><span class="ikon-kotak hijau"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#scroll-text"></use></svg></span>
+          <span><span class="angka" th:text="${jumlahAudit}">0</span><span class="label">Baris jejak audit</span><small>Berantai hash SHA-256</small></span></a>
+        <a class="kartu kartu-stat" th:href="@{/admin/integrasi}"><span class="ikon-kotak"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#plug"></use></svg></span>
+          <span><span class="angka" th:text="${jumlahLog}">0</span><span class="label">Panggilan ke mitra</span><small>Log Zona 3, append-only</small></span></a>
+        <a class="kartu kartu-stat" th:href="@{/admin/basis-data}"><span class="ikon-kotak"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#database"></use></svg></span>
+          <span><span class="angka" th:text="${jumlahProfil}">0</span><span class="label">Profil di basis baca publik</span><small th:text="${jumlahBerkas} + ' berkas · ' + ${@fmt.ukuranBerkas(ukuranBerkas)}">berkas</small></span></a>
+      </section>
+      <div class="grid grid-2">
+        <section class="kartu kartu-flush">
+          <div class="kartu-kepala"><h2>Status sistem mitra</h2><a class="tebal" th:href="@{/admin/simulator}">Atur simulator</a></div>
+          <table class="tabel mt-16">
+            <thead><tr><th>Mitra</th><th>Pemutus sirkuit</th><th class="kanan">Latensi terakhir</th></tr></thead>
+            <tbody><tr th:each="m : ${mitra}">
+              <td class="utama-sel" th:text="${m.nama}">Mitra</td>
+              <td><span class="lencana" th:classappend="${m.keadaan.name() == 'TERTUTUP'} ? (${m.bermasalah} ? 'kuning' : 'hijau') : 'merah'" th:text="${m.keadaan.label}">Normal</span></td>
+              <td class="kanan" th:text="${m.latensiTerakhirMs} + ' ms'">ms</td>
+            </tr></tbody>
+          </table>
+        </section>
+        <section class="kartu kartu-flush">
+          <div class="kartu-kepala"><h2>Permohonan per status</h2></div>
+          <table class="tabel tabel-padat mt-16">
+            <tbody><tr th:each="e : ${perStatus}"><td><span th:replace="~{fragmen/tata-letak :: lencana(${e.key})}"></span></td><td class="kanan tebal" th:text="${e.value}">0</td></tr></tbody>
+          </table>
+        </section>
+        <section class="kartu kartu-flush">
+          <div class="kartu-kepala"><h2>Pengguna per peran</h2><a class="tebal" th:href="@{/admin/pengguna}">Kelola</a></div>
+          <table class="tabel tabel-padat mt-16"><tbody><tr th:each="e : ${perPeran}"><td th:text="${e.key.label}">Peran</td><td class="kanan tebal" th:text="${e.value}">0</td></tr></tbody></table>
+        </section>
+        <section class="kartu kartu-flush">
+          <div class="kartu-kepala"><h2>Ringkasan integrasi</h2></div>
+          <table class="tabel tabel-padat mt-16">
+            <thead><tr><th>Mitra</th><th class="kanan">Panggilan</th><th class="kanan">Gagal</th><th class="kanan">Rata-rata</th></tr></thead>
+            <tbody><tr th:each="e : ${ringkasanIntegrasi}"><td th:text="${e.key}">Mitra</td><td class="kanan" th:text="${e.value.jumlah}">0</td><td class="kanan" th:text="${e.value.gagal}">0</td><td class="kanan" th:text="${e.value.rataLatensiMs} + ' ms'">0</td></tr></tbody>
+          </table>
+        </section>
+      </div>
+    </main>
+    <footer th:replace="~{fragmen/tata-letak :: kaki}"></footer>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmen/tata-letak :: kepala('Notifikasi')}"></head>
+<body class="ponsel-latar">
+<main class="ponsel">
+  <header th:replace="~{fragmen/ponsel :: atas('Notifikasi', '/umk')}"></header>
+  <div class="ponsel-isi">
+    <th:block th:replace="~{fragmen/ponsel :: pesan}"></th:block>
+    <form th:action="@{/notifikasi/baca}" method="post" th:if="${jumlahNotifikasi > 0}"><button class="tombol-kedua tombol-kecil" type="submit">Tandai semua dibaca</button></form>
+    <div class="kartu-ponsel" th:each="n : ${daftar}">
+      <b th:class="${n.dibaca} ? '' : 'ikon-biru'" th:text="${n.judul}">Judul</b>
+      <p class="kecil mt-8" th:text="${n.isi}">Isi</p>
+      <p class="kecil redup mt-8" th:text="${@fmt.waktu(n.dibuatPada)}">waktu</p>
+      <a th:if="${n.tautan != null}" class="tebal kecil" th:href="${n.tautan}">Buka</a>
+    </div>
+    <p class="redup" th:if="${daftar.isEmpty()}">Belum ada notifikasi.</p>
+  </div>
+</main>
+</body>
+</html>

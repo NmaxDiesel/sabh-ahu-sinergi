@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmen/tata-letak :: kepala('Kegiatan usaha')}"></head>
+<body class="ponsel-latar">
+<main class="ponsel">
+  <header th:replace="~{fragmen/ponsel :: atas('Kegiatan usaha', ${nomor != null} ? '/umk/ringkasan/' + ${nomor} : '/umk')}"></header>
+  <form id="form-kbli" class="ponsel-isi" th:action="@{/umk/kegiatan}" method="post">
+    <div th:replace="~{fragmen/ponsel :: kemajuan(2)}"></div>
+    <input type="hidden" name="nomor" th:value="${nomor}">
+    <div class="kartu-ponsel baris">
+      <svg class="ikon ikon-hijau" aria-hidden="true"><use href="/img/ikon.svg#circle-check"></use></svg>
+      <div><b th:text="${pengguna2.namaLengkap}">Nama</b><div class="kecil redup" th:text="'NIK ' + ${@fmt.nik(pengguna2.nik)} + ' · padan Dukcapil'">NIK</div></div>
+    </div>
+    <th:block th:replace="~{fragmen/ponsel :: pesan}"></th:block>
+    <h2>Usaha Anda bergerak di bidang apa?</h2>
+    <div class="cari-ponsel">
+      <label for="q" class="visually-hidden">Cari kegiatan usaha</label>
+      <svg class="ikon redup" aria-hidden="true"><use href="/img/ikon.svg#search"></use></svg>
+      <input class="isian" id="q" name="q" th:value="${q}" placeholder="kopi, jahit, kue, bengkel">
+      <button class="tombol-kedua tombol-kecil" type="submit" name="aksi" value="cari">Cari</button>
+    </div>
+    <p class="kecil redup">Tulis dengan kata sehari-hari, misalnya kopi, jahit, atau bengkel. Pilihan Anda tetap tersimpan saat mencari.</p>
+    <label class="pilihan-kbli" th:each="k : ${kbli}">
+      <span class="baris">
+        <input type="checkbox" name="kode" th:value="${k.kodeKbli}" th:checked="${dipilih.contains(k.kodeKbli)}">
+        <span><span class="kode" th:text="${k.kodeKbli}">10761</span> <b th:text="${k.judulKbli}">Judul</b>
+          <span class="kecil redup blok" th:text="${k.uraian}">uraian</span></span>
+      </span>
+    </label>
+    <p class="redup" th:if="${kbli.isEmpty()}">Tidak ada kegiatan yang cocok. Coba kata lain.</p>
+  </form>
+  <div class="ponsel-bawah">
+    <button class="tombol tombol-penuh" type="submit" form="form-kbli" name="aksi" value="lanjut" th:text="${dipilih.isEmpty()} ? 'Lanjut' : 'Lanjut (' + ${dipilih.size()} + ' dipilih)'">Lanjut</button>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmen/tata-letak :: kepala('Simulator mitra')}"></head>
+<body>
+<div class="aplikasi">
+  <aside th:replace="~{fragmen/tata-letak :: samping('simulator')}"></aside>
+  <div class="utama">
+    <header th:replace="~{fragmen/tata-letak :: atas}"></header>
+    <main class="isi">
+      <div class="kepala-halaman"><div><h1>Simulator sistem mitra</h1><p>Dukcapil, DJP, SIMPONI/MPN G3, BSrE, dan OSS hanya disimulasikan di prototipe. Ubah mode untuk menguji ketahanan: antrean validasi, pemutus sirkuit, dan percobaan ulang.</p></div></div>
+      <span class="label-sim mb-16"><svg class="ikon ikon-kecil" aria-hidden="true"><use href="/img/ikon.svg#triangle-alert"></use></svg>Simulasi, bukan layanan instansi sebenarnya</span>
+      <div th:replace="~{fragmen/tata-letak :: pesan}"></div>
+      <section class="kartu kartu-flush mt-16"><div class="tabel-bungkus">
+        <table class="tabel">
+          <thead><tr><th>Sistem mitra</th><th>Mode sekarang</th><th>Pemutus sirkuit</th><th>Ubah mode</th></tr></thead>
+          <tbody><tr th:each="e : ${mode}">
+            <td><span class="utama-sel" th:text="${namaMitra[e.key]}">Mitra</span><span class="sub" th:text="${e.key}">kode</span></td>
+            <td><span class="lencana" th:classappend="${e.value.name() == 'NORMAL'} ? 'hijau' : (${e.value.name() == 'LAMBAT'} ? 'kuning' : 'merah')" th:text="${e.value.label}">Normal</span>
+              <span class="sub kecil" th:text="${e.value.keterangan}">ket</span></td>
+            <td class="kecil" th:text="${statusMitra[e.key] != null} ? ${statusMitra[e.key].keadaan.label} : '-'">sirkuit</td>
+            <td>
+              <form class="pilihan-mode" th:action="@{/admin/simulator}" method="post">
+                <input type="hidden" name="kode" th:value="${e.key}">
+                <button type="submit" name="mode" value="NORMAL" th:classappend="${e.value.name() == 'NORMAL'} ? 'terpilih'">Normal</button>
+                <button type="submit" name="mode" value="LAMBAT" th:classappend="${e.value.name() == 'LAMBAT'} ? 'terpilih lambat'">Lambat</button>
+                <button type="submit" name="mode" value="GANGGUAN" th:classappend="${e.value.name() == 'GANGGUAN'} ? 'terpilih gangguan'">Gangguan</button>
+              </form>
+            </td>
+          </tr></tbody>
+        </table></div>
+      </section>
+      <section class="kartu mt-24">
+        <h2>Uji idempotensi callback SIMPONI</h2>
+        <p class="redup kecil mt-8" th:text="'Kirim ulang callback pelunasan yang sama. Gateway menyimpan kunci idempotensi sehingga tagihan tidak tercatat dua kali. Callback tertunda: ' + ${callbackTertunda}">ket</p>
+        <ul class="daftar-garis mt-8">
+          <li th:each="b : ${billingLunas}">
+            <div class="isi-butir"><span class="mono tebal" th:text="${@fmt.kodeBilling(b.kodeBilling)}">kode</span><small th:text="${b.wajibBayar} + ' · NTPN ' + ${b.ntpn}">wb</small></div>
+            <form th:action="@{/admin/simulator/callback}" method="post"><input type="hidden" name="kode" th:value="${b.kodeBilling}"><button class="tombol-kedua tombol-kecil" type="submit">Kirim ulang callback</button></form>
+          </li>
+        </ul>
+      </section>
+    </main>
+    <footer th:replace="~{fragmen/tata-letak :: kaki}"></footer>
+  </div>
+</div>
+</body>
+</html>

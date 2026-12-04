@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmen/tata-letak :: kepala('Pemesanan nama')}"></head>
+<body>
+<div class="aplikasi">
+  <aside th:replace="~{fragmen/tata-letak :: samping('pendirian')}"></aside>
+  <div class="utama">
+    <header th:replace="~{fragmen/tata-letak :: atas}"></header>
+    <main class="isi">
+      <th:block th:replace="~{fragmen/wizard :: kepala('Pendirian PT baru', 'Langkah 1 dari 6 · nama yang dipesan berlaku 60 hari')}"></th:block>
+      <div class="grid grid-utama-samping">
+        <section class="kartu">
+          <h2>Nama perseroan</h2>
+          <p class="redup kecil mt-8">Nama diperiksa langsung terhadap PT aktif dan pemesanan aktif saat Anda mengetik (BR-07).</p>
+          <form id="form-nama" class="formulir mt-16" th:if="${p == null}" th:action="@{/notaris/pendirian/baru}" method="post">
+            <div class="baris-isian-2">
+              <div class="bidang">
+                <label for="jenis">Jenis badan usaha</label>
+                <select class="isian" id="jenis" disabled><option>Perseroan Terbatas (PT)</option></select>
+                <span class="bantuan-isian">PT Perorangan didaftarkan sendiri oleh pelaku usaha mikro dan kecil.</span>
+              </div>
+              <div class="bidang">
+                <label for="singkatan">Singkatan (opsional)</label>
+                <input class="isian" id="singkatan" name="singkatan" maxlength="20" th:value="${singkatan}">
+              </div>
+            </div>
+            <div class="bidang">
+              <label for="nama" class="wajib">Nama yang diusulkan</label>
+              <div class="isian-bungkus">
+                <input class="isian" id="nama" name="nama" required maxlength="160" th:value="${namaUsulan}" autocomplete="off"
+                       placeholder="PT Sinergi Nusantara Teknologi" data-cek-nama="hasil-nama" data-perorangan="false"
+                       data-pesan-galat="Isi nama perseroan yang diusulkan.">
+                <svg class="ikon ikon-isian hijau sembunyi" data-ikon-nama aria-hidden="true"><use href="/img/ikon.svg#circle-check"></use></svg>
+              </div>
+              <span class="bantuan-isian">Paling sedikit tiga kata dan menggunakan bahasa Indonesia.</span>
+              <div id="hasil-nama" aria-live="polite"></div>
+            </div>
+          </form>
+          <div class="mt-16" th:if="${p != null}">
+            <dl class="dl-kiri">
+              <dt>Nama yang dipesan</dt><dd class="tebal"><span th:text="${s.namaPerseroan}">PT</span> <span class="terkunci"><svg class="ikon ikon-kecil" aria-hidden="true"><use href="/img/ikon.svg#lock"></use></svg>terkunci</span></dd>
+              <dt>Singkatan</dt><dd th:text="${s.singkatan != null} ? ${s.singkatan} : '-'">-</dd>
+              <dt>Nomor pemesanan</dt><dd th:text="${p.nomorPemesanan}">PN</dd>
+              <dt th:if="${pemesanan != null}">Berlaku sampai</dt><dd th:if="${pemesanan != null}" th:text="${@fmt.tanggal(pemesanan.berlakuSampai)} + ' (' + ${@fmt.sisaHari(pemesanan.berlakuSampai)} + ' hari lagi)'">tanggal</dd>
+            </dl>
+            <p class="kecil redup mt-16">Nama yang sudah dipesan tidak dapat diubah. Untuk nama lain, batalkan draf ini lalu buat pendirian baru.</p>
+          </div>
+        </section>
+        <aside class="kartu">
+          <h2>Rincian biaya</h2>
+          <dl class="dd mt-16">
+            <dt th:text="${tarifNama.uraianTarif}">Persetujuan pemakaian nama</dt><dd th:text="${@fmt.rupiah(tarifNama.tarif)}">Rp100.000</dd>
+          </dl>
+          <div class="baris-antara mt-16">
+            <b>Dibayar sekarang</b><b class="kode-besar" th:text="${@fmt.rupiah(tarifNama.tarif)}">Rp100.000</b>
+          </div>
+          <p class="kecil redup mt-16">Kode billing SIMPONI dibuat setelah Anda menekan <i>Pesan nama</i>. Pembayaran dikonfirmasi otomatis, tanpa unggah bukti.</p>
+          <p class="kecil redup mt-12">Tarif mengikuti PP tentang jenis dan tarif PNBP Kementerian Hukum (lihat asumsi di dokumentasi).</p>
+        </aside>
+      </div>
+    </main>
+    <div class="baris-aksi">
+      <div class="simpan-otomatis" th:if="${p == null}"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#info"></use></svg>Nama diperiksa saat Anda mengetik</div>
+      <th:block th:if="${p != null}"><div th:replace="~{fragmen/wizard :: simpanOtomatis}"></div></th:block>
+      <div class="kanan-aksi">
+        <a class="tombol-kedua" th:href="@{/notaris}">Batal</a>
+        <button th:if="${p == null}" class="tombol" type="submit" form="form-nama" data-butuh-nama>Pesan nama dan buat billing<svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#arrow-right"></use></svg></button>
+        <a th:if="${p != null}" class="tombol" th:href="@{/notaris/permohonan/{n}/pembayaran(n=${p.nomorPermohonan})}">Lanjut: pembayaran PNBP<svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#arrow-right"></use></svg></a>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmen/tata-letak :: kepala('Laporan')}"></head>
+<body>
+<div class="aplikasi">
+  <aside th:replace="~{fragmen/tata-letak :: samping('laporan')}"></aside>
+  <div class="utama">
+    <header th:replace="~{fragmen/tata-letak :: atas}"></header>
+    <main class="isi">
+      <div class="kepala-halaman tanpa-cetak"><div><h1>Laporan</h1><p>Penerimaan PNBP dan kinerja verifikasi per bulan. Gunakan tombol cetak untuk menyimpan sebagai PDF.</p></div>
+        <div class="baris"><form class="baris" th:action="@{/admin/laporan}" method="get"><label for="bulan" class="visually-hidden">Bulan</label>
+          <input class="isian lebar-auto" id="bulan" name="bulan" type="month" th:value="${bulan}"><button class="tombol-kedua" type="submit">Tampilkan</button></form>
+          <button class="tombol" type="button" data-cetak><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#printer"></use></svg>Cetak</button></div></div>
+      <article class="laporan">
+        <div class="kop"><b>SABH / AHU-Sinergi (prototipe)</b><span th:text="'Laporan bulan ' + ${@fmt.namaBulan(bulan.monthValue)} + ' ' + ${bulan.year}">bulan</span></div>
+        <h2>Penerimaan PNBP</h2>
+        <table class="tabel tabel-padat mt-8">
+          <thead><tr><th>Kode tarif</th><th>Uraian</th><th class="kanan">Transaksi</th><th class="kanan">Jumlah</th></tr></thead>
+          <tbody><tr th:each="e : ${perTarif}"><td class="mono" th:text="${e.key}">kode</td><td th:text="${uraian[e.key]}">uraian</td><td class="kanan" th:text="${jumlahPerTarif[e.key]}">0</td><td class="kanan" th:text="${@fmt.rupiah(e.value)}">Rp</td></tr>
+            <tr th:if="${perTarif.isEmpty()}"><td colspan="4" class="kosong">Tidak ada penerimaan pada bulan ini.</td></tr></tbody>
+          <tfoot><tr><td colspan="2">Total</td><td class="kanan" th:text="${jumlahTransaksi}">0</td><td class="kanan" th:text="${@fmt.rupiah(total)}">Rp</td></tr></tfoot>
+        </table>
+        <h2 class="mt-24">Kinerja verifikasi</h2>
+        <table class="tabel tabel-padat mt-8">
+          <thead><tr><th>Verifikator</th><th>Unit</th><th class="kanan">Selesai</th><th class="kanan">Setuju</th><th class="kanan">Kembali</th><th class="kanan">Tolak</th><th class="kanan">Dalam SLA</th></tr></thead>
+          <tbody><tr th:each="b : ${kinerja}"><td th:text="${b.verifikator}">n</td><td th:text="${b.unit}">u</td><td class="kanan" th:text="${b.selesai}">0</td><td class="kanan" th:text="${b.setuju}">0</td><td class="kanan" th:text="${b.kembali}">0</td><td class="kanan" th:text="${b.tolak}">0</td><td class="kanan" th:text="${b.persenDalamSla()} + '%'">%</td></tr>
+            <tr th:if="${kinerja.isEmpty()}"><td colspan="7" class="kosong">Belum ada keputusan.</td></tr></tbody>
+        </table>
+        <p class="kecil redup mt-24" th:text="'Dicetak ' + ${@fmt.waktuPanjang(waktuCetak)} + ' WIB. Data contoh, bukan laporan resmi.'">cetak</p>
+      </article>
+    </main>
+    <footer th:replace="~{fragmen/tata-letak :: kaki}"></footer>
+  </div>
+</div>
+</body>
+</html>

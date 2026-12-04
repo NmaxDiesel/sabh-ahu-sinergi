@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmen/tata-letak :: kepala('Akses ditolak')}"></head>
+<body>
+<header th:replace="~{fragmen/tata-letak :: publikAtas('')}"></header>
+<main class="publik-isi">
+  <section class="kartu tengah">
+    <svg class="ikon ikon-besar ikon-merah" aria-hidden="true"><use href="/img/ikon.svg#lock"></use></svg>
+    <h1 class="mt-12">Akses ditolak</h1>
+    <p class="redup mt-8">Halaman ini tidak tersedia untuk peran akun Anda. Setiap peran hanya dapat membuka portalnya sendiri (RBAC).</p>
+    <a class="tombol mt-24" th:href="@{/beranda}">Ke portal saya</a>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmen/tata-letak :: kepala('Data perseroan')}"></head>
+<body>
+<div class="aplikasi">
+  <aside th:replace="~{fragmen/tata-letak :: samping('pendirian')}"></aside>
+  <div class="utama">
+    <header th:replace="~{fragmen/tata-letak :: atas}"></header>
+    <main class="isi">
+      <th:block th:replace="~{fragmen/wizard :: kepala('Data perseroan dan pengurus', 'Langkah 3 dari 6 · ' + ${s.namaPerseroan})}"></th:block>
+      <span th:if="${menungguPadan}" th:data-pantau-status="@{/notaris/permohonan/{n}/versi(n=${p.nomorPermohonan})}" th:data-versi="${versi}" data-jeda="2500"></span>
+
+      <section class="kartu" id="data-perseroan">
+        <h2 class="mb-16">Data perseroan</h2>
+        <form class="formulir" th:action="@{/notaris/permohonan/{n}/data(n=${p.nomorPermohonan})}" method="post">
+          <div class="baris-isian">
+            <div class="bidang">
+              <label for="namaPt">Nama perseroan</label>
+              <div class="isian-bungkus"><input class="isian" id="namaPt" th:value="${s.namaPerseroan}" readonly><svg class="ikon ikon-isian" aria-hidden="true"><use href="/img/ikon.svg#lock"></use></svg></div>
+              <span class="bantuan-isian" th:text="'Dari pemesanan ' + ${p.nomorPemesanan}">Dari pemesanan</span>
+            </div>
+            <div class="bidang">
+              <label for="jenisPt">Jenis perseroan</label>
+              <input class="isian" id="jenisPt" value="PT Persekutuan Modal" readonly>
+            </div>
+            <div class="bidang">
+              <label for="kabKota" class="wajib">Kedudukan</label>
+              <select class="isian" id="kabKota" name="kabKota" required>
+                <option value="">Pilih kabupaten/kota</option>
+                <option th:each="w : ${wilayah}" th:value="${w.nama}" th:text="${w.nama} + ', ' + ${w.provinsi}" th:selected="${isian != null and bagianGalat == 'data-perseroan'} ? ${isian.kabKota == w.nama} : ${w.nama == s.kabKota}">Kota</option>
+              </select>
+            </div>
+          </div>
+          <div class="baris-isian-4">
+            <div class="bidang"><label for="jalan" class="wajib">Alamat (jalan dan nomor)</label><input class="isian" id="jalan" name="jalan" th:value="${isian != null and bagianGalat == 'data-perseroan'} ? ${isian.jalan} : ${s.jalan}" required maxlength="200"></div>
+            <div class="bidang"><label for="kelurahan" class="wajib">Kelurahan</label><input class="isian" id="kelurahan" name="kelurahan" th:value="${isian != null and bagianGalat == 'data-perseroan'} ? ${isian.kelurahan} : ${s.kelurahan}" required maxlength="100"></div>
+            <div class="bidang"><label for="kecamatan" class="wajib">Kecamatan</label><input class="isian" id="kecamatan" name="kecamatan" th:value="${isian != null and bagianGalat == 'data-perseroan'} ? ${isian.kecamatan} : ${s.kecamatan}" required maxlength="100"></div>
+            <div class="bidang"><label for="kodePos" class="wajib">Kode pos</label><input class="isian" id="kodePos" name="kodePos" th:value="${isian != null and bagianGalat == 'data-perseroan'} ? ${isian.kodePos} : ${s.kodePos}" required inputmode="numeric" pattern="\d{5}" maxlength="5" data-pesan-galat="Kode pos terdiri dari 5 angka."></div>
+          </div>
+          <div class="baris-isian">
+            <div class="bidang">
+              <label for="modalDasar" class="wajib">Modal dasar</label>
+              <div class="isian-awalan"><span>Rp</span><input class="isian" id="modalDasar" name="modalDasar" inputmode="numeric" data-rupiah required th:value="${isian != null and bagianGalat == 'data-perseroan'} ? ${isian.modalDasar} : ${s.modalDasar}"></div>
+            </div>
+            <div class="bidang">
+              <label for="modalDisetor" class="wajib">Modal disetor</label>
+              <div class="isian-awalan" th:classappend="${s.modalDasar != null and s.persenModalDisetor >= 25} ? 'berhasil'"><span>Rp</span><input class="isian" id="modalDisetor" name="modalDisetor" inputmode="numeric" data-rupiah required th:value="${isian != null and bagianGalat == 'data-perseroan'} ? ${isian.modalDisetor} : ${s.modalDisetor}"></div>
+              <span class="bantuan-isian hijau" th:if="${s.modalDasar != null and s.persenModalDisetor >= 25}"><svg class="ikon ikon-kecil" aria-hidden="true"><use href="/img/ikon.svg#circle-check"></use></svg><span th:text="${@fmt.persen(s.persenModalDisetor)} + ' dari modal dasar, memenuhi batas minimum (BR-13).'"></span></span>
+              <span class="bantuan-isian merah" th:if="${s.modalDasar != null and s.persenModalDisetor < 25}"><svg class="ikon ikon-kecil" aria-hidden="true"><use href="/img/ikon.svg#circle-alert"></use></svg><span th:text="${@fmt.persen(s.persenModalDisetor)} + ' dari modal dasar; minimal 25% (BR-13).'"></span></span>
+              <span class="bantuan-isian" th:if="${s.modalDasar == null}">Minimal 25% dari modal dasar.</span>
+            </div>
+            <div class="bidang">
+              <label for="nilaiNominal" class="wajib">Nilai nominal per lembar saham</label>
+              <div class="isian-awalan"><span>Rp</span><input class="isian" id="nilaiNominal" name="nilaiNominal" inputmode="numeric" data-rupiah required th:value="${isian != null and bagianGalat == 'data-perseroan'} ? ${isian.nilaiNominal} : ${s.nilaiNominalSaham}"></div>
+            </div>
+          </div>
+          <div><button class="tombol-kedua" type="submit"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#check"></use></svg>Simpan data perseroan</button></div>
+        </form>
+      </section>
+
+      <section class="kartu kartu-flush" id="pengurus">
+        <div class="kartu-kepala"><div><h2>Pengurus</h2><p>Direksi dan dewan komisaris. Paling sedikit satu direktur dan satu komisaris (BR-12).</p></div></div>
+        <div class="tabel-bungkus mt-16">
+          <table class="tabel">
+            <thead><tr><th>Nama</th><th>NIK</th><th>Jabatan</th><th>Pemadanan NIK (Dukcapil)</th><th>NPWP dan KSWP (DJP)</th><th><span class="visually-hidden">Aksi</span></th></tr></thead>
+            <tbody>
+              <tr th:each="o : ${pengurus}">
+                <td class="utama-sel" th:text="${o.nama}">Nama</td>
+                <td class="mono nowrap" th:text="${@fmt.nik(o.nik)}">NIK</td>
+                <td th:text="${o.namaJabatan}">Jabatan</td>
+                <td><span th:replace="~{fragmen/wizard :: padan(${o.statusPadan})}"></span></td>
+                <td><span th:replace="~{fragmen/wizard :: kswp(${o.statusKswp})}"></span></td>
+                <td class="kanan">
+                  <form th:action="@{/notaris/permohonan/{n}/pengurus/hapus(n=${p.nomorPermohonan})}" method="post">
+                    <input type="hidden" name="nik" th:value="${o.nik}"><input type="hidden" name="jabatan" th:value="${o.kodeJabatan}">
+                    <button class="tombol-tautan merah kecil" type="submit" th:attr="aria-label='Hapus ' + ${o.nama}">Hapus</button>
+                  </form>
+                </td>
+              </tr>
+              <tr th:if="${pengurus.isEmpty()}"><td colspan="6" class="kosong">Belum ada pengurus.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="pemberitahuan mt-16 mx-24" th:if="${menungguPadan}">
+          <svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#info"></use></svg>
+          <div>Validasi yang diantrekan tidak menghentikan pengisian. Hasilnya muncul otomatis dan dikirim lewat notifikasi.</div>
+        </div>
+        <details class="tambah-baris mx-24 mb-24" th:open="${bagianGalat == 'pengurus' or pengurus.isEmpty()}">
+          <summary><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#plus"></use></svg>Tambah pengurus</summary>
+          <form class="formulir" th:action="@{/notaris/permohonan/{n}/pengurus(n=${p.nomorPermohonan})}" method="post">
+            <div class="baris-isian">
+              <div class="bidang"><label for="nikPengurus" class="wajib">NIK</label><input class="isian mono" id="nikPengurus" name="nik" th:value="${isian != null and bagianGalat == 'pengurus'} ? ${isian.nik} : ''" inputmode="numeric" maxlength="16" pattern="\d{16}" required data-pesan-galat="NIK harus 16 digit angka."></div>
+              <div class="bidang"><label for="namaPengurus" class="wajib">Nama sesuai KTP</label><input class="isian" id="namaPengurus" name="nama" required maxlength="150" th:value="${isian != null and bagianGalat == 'pengurus'} ? ${isian.nama} : ''"></div>
+              <div class="bidang"><label for="jabatanPengurus" class="wajib">Jabatan</label>
+                <select class="isian" id="jabatanPengurus" name="jabatan" required>
+                  <option value="DIRUT">Direktur Utama</option><option value="DIR">Direktur</option>
+                  <option value="KOMUT">Komisaris Utama</option><option value="KOM">Komisaris</option>
+                </select></div>
+            </div>
+            <div><button class="tombol-kedua" type="submit">Tambahkan dan padankan NIK</button></div>
+          </form>
+        </details>
+      </section>
+
+      <section class="kartu kartu-flush" id="saham">
+        <div class="kartu-kepala"><div><h2>Pemegang saham</h2><p>Paling sedikit dua pemegang saham. Jumlah nilai saham harus sama dengan modal disetor (BR-14).</p></div></div>
+        <div class="tabel-bungkus mt-16">
+          <table class="tabel">
+            <thead><tr><th>Nama</th><th>NIK</th><th class="kanan">Lembar saham</th><th class="kanan">Nilai saham</th><th class="kanan">Persentase</th><th><span class="visually-hidden">Aksi</span></th></tr></thead>
+            <tbody>
+              <tr th:each="x : ${saham}">
+                <td class="utama-sel" th:text="${x.nama}">Nama</td>
+                <td class="mono nowrap" th:text="${@fmt.nik(x.nik)}">NIK</td>
+                <td class="kanan" th:text="${@fmt.angka(x.lembar)}">300</td>
+                <td class="kanan" th:text="${@fmt.rupiah(x.nilai)}">Rp</td>
+                <td class="kanan" th:text="${@fmt.persen(x.persen)}">60%</td>
+                <td class="kanan">
+                  <form th:action="@{/notaris/permohonan/{n}/saham/hapus(n=${p.nomorPermohonan})}" method="post">
+                    <input type="hidden" name="nik" th:value="${x.nik}">
+                    <button class="tombol-tautan merah kecil" type="submit" th:attr="aria-label='Hapus ' + ${x.nama}">Hapus</button>
+                  </form>
+                </td>
+              </tr>
+              <tr th:if="${saham.isEmpty()}"><td colspan="6" class="kosong">Belum ada pemegang saham.</td></tr>
+            </tbody>
+            <tfoot th:if="${!saham.isEmpty()}">
+              <tr><td>Jumlah</td><td></td><td class="kanan" th:text="${@fmt.angka(totalLembar)}">500</td><td class="kanan" th:text="${@fmt.rupiah(totalNilai)}">Rp</td><td class="kanan">100%</td><td></td></tr>
+            </tfoot>
+          </table>
+        </div>
+        <p class="kecil mx-24 mt-12" th:if="${s.modalDisetor != null}"
+           th:classappend="${totalNilai.compareTo(s.modalDisetor) == 0} ? 'bantuan-isian hijau' : 'bantuan-isian merah'"
+           th:text="${totalNilai.compareTo(s.modalDisetor) == 0} ? 'Nilai saham sama dengan modal disetor.' : 'Nilai saham ' + ${@fmt.rupiah(totalNilai)} + ' belum sama dengan modal disetor ' + ${@fmt.rupiah(s.modalDisetor)} + '.'">cek</p>
+        <details class="tambah-baris mx-24 mb-24" th:open="${bagianGalat == 'saham' or saham.isEmpty()}">
+          <summary><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#plus"></use></svg>Tambah pemegang saham</summary>
+          <form class="formulir" th:action="@{/notaris/permohonan/{n}/saham(n=${p.nomorPermohonan})}" method="post">
+            <div class="baris-isian">
+              <div class="bidang"><label for="nikSaham" class="wajib">NIK</label><input class="isian mono" id="nikSaham" name="nik" th:value="${isian != null and bagianGalat == 'saham'} ? ${isian.nik} : ''" inputmode="numeric" maxlength="16" pattern="\d{16}" required data-pesan-galat="NIK harus 16 digit angka."></div>
+              <div class="bidang"><label for="namaSaham" class="wajib">Nama sesuai KTP</label><input class="isian" id="namaSaham" name="nama" required maxlength="150" th:value="${isian != null and bagianGalat == 'saham'} ? ${isian.nama} : ''"></div>
+              <div class="bidang"><label for="lembar" class="wajib">Jumlah lembar</label><input class="isian" id="lembar" name="lembar" inputmode="numeric" required data-rupiah th:value="${isian != null and bagianGalat == 'saham'} ? ${isian.lembar} : ''"></div>
+            </div>
+            <span class="bantuan-isian">Pengurus yang juga pemegang saham cukup diisi dengan NIK yang sama.</span>
+            <div><button class="tombol-kedua" type="submit">Simpan pemegang saham</button></div>
+          </form>
+        </details>
+      </section>
+
+      <section class="kartu kartu-flush" id="kbli">
+        <div class="kartu-kepala"><div><h2>Kegiatan usaha (KBLI 2020)</h2><p>Paling sedikit satu kode KBLI lima digit (BR-16).</p></div></div>
+        <ul class="daftar-garis berjarak mt-8">
+          <li th:each="k : ${kbli}">
+            <span class="lencana biru" th:text="${k.kodeKbli}">62019</span>
+            <div class="isi-butir"><span class="tebal" th:text="${k.judulKbli}">Judul</span><small th:text="${k.uraian}">Uraian</small></div>
+            <form th:action="@{/notaris/permohonan/{n}/kbli/hapus(n=${p.nomorPermohonan})}" method="post">
+              <input type="hidden" name="kode" th:value="${k.kodeKbli}"><button class="tombol-tautan merah kecil" type="submit">Hapus</button>
+            </form>
+          </li>
+          <li th:if="${kbli.isEmpty()}" class="redup">Belum ada kegiatan usaha.</li>
+        </ul>
+        <div class="tambah-baris mx-24 mb-24">
+          <form class="baris" th:action="@{/notaris/permohonan/{n}/data(n=${p.nomorPermohonan})}" method="get" role="search">
+            <label for="cari_kbli" class="visually-hidden">Cari KBLI</label>
+            <input class="isian" id="cari_kbli" name="cari_kbli" th:value="${cariKbli}" placeholder="Cari kata kunci, misalnya: kopi, perangkat lunak, gudang">
+            <button class="tombol-kedua" type="submit"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#search"></use></svg>Cari</button>
+          </form>
+          <ul class="daftar-garis mt-8" th:if="${hasilKbli != null}">
+            <li th:each="k : ${hasilKbli}">
+              <span class="lencana netral" th:text="${k.kodeKbli}">10761</span>
+              <div class="isi-butir"><span class="tebal" th:text="${k.judulKbli}">Judul</span><small th:text="${k.uraian}">Uraian</small></div>
+              <form th:action="@{/notaris/permohonan/{n}/kbli(n=${p.nomorPermohonan})}" method="post">
+                <input type="hidden" name="kode" th:value="${k.kodeKbli}"><button class="tombol-kedua tombol-kecil" type="submit">Tambah</button>
+              </form>
+            </li>
+            <li th:if="${hasilKbli.isEmpty()}" class="redup">Tidak ada KBLI yang cocok. Coba kata lain.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="kartu" id="akta">
+        <h2>Akta pendirian</h2>
+        <p class="redup kecil mt-8">Salinan akta notaris dalam PDF, paling besar 10 MB (BR-17). Berkas disimpan di repositori dokumen beserta hash SHA-256.</p>
+        <div class="kotak-kode mt-16" th:if="${akta != null}">
+          <div class="baris">
+            <svg class="ikon ikon-besar ikon-biru" aria-hidden="true"><use href="/img/ikon.svg#file-text"></use></svg>
+            <div><b th:text="'Akta No. ' + ${akta.nomorAkta} + ' tanggal ' + ${@fmt.tanggal(akta.tanggalAkta)}">Akta</b>
+              <div class="kecil redup" th:text="${infoAkta != null} ? ${infoAkta.nama} + ' · ' + ${@fmt.ukuranBerkas(infoAkta.ukuran)} : 'PDF'">berkas</div></div>
+          </div>
+          <a class="tombol-kedua tombol-kecil" th:href="@{/notaris/permohonan/{n}/akta.pdf(n=${p.nomorPermohonan})}"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#download"></use></svg>Unduh</a>
+        </div>
+        <div class="grid grid-2 mt-16">
+          <form class="formulir" th:action="@{/notaris/permohonan/{n}/akta(n=${p.nomorPermohonan})}" method="post" enctype="multipart/form-data">
+            <h3 th:text="${akta != null} ? 'Ganti salinan akta' : 'Unggah salinan akta'">Unggah</h3>
+            <div class="baris-isian-2">
+              <div class="bidang"><label for="nomorAkta" class="wajib">Nomor akta</label><input class="isian" id="nomorAkta" name="nomorAkta" required maxlength="50" th:value="${isian != null and bagianGalat == 'akta'} ? ${isian.nomorAkta} : ''"></div>
+              <div class="bidang"><label for="tanggalAkta" class="wajib">Tanggal akta</label><input class="isian" id="tanggalAkta" name="tanggalAkta" type="date" required></div>
+            </div>
+            <div class="bidang"><label for="berkasAkta" class="wajib">Berkas PDF</label><input class="isian" id="berkasAkta" name="berkas" type="file" accept="application/pdf" required></div>
+            <div><button class="tombol-kedua" type="submit"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#upload"></use></svg>Unggah akta</button></div>
+          </form>
+          <div class="panel-uji">
+            <h3>Prototipe: buat akta contoh</h3>
+            <p class="kecil mt-8">Tidak punya PDF akta? Sistem dapat membuat akta contoh bertanda "SIMULASI" dari data perseroan, pengurus, dan pemegang saham yang sudah diisi.</p>
+            <form class="mt-12" th:action="@{/notaris/permohonan/{n}/akta/contoh(n=${p.nomorPermohonan})}" method="post">
+              <button class="tombol-kedua tombol-kecil" type="submit"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#file-plus"></use></svg>Buat akta contoh</button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+    <div class="baris-aksi">
+      <div th:replace="~{fragmen/wizard :: simpanOtomatis}"></div>
+      <div class="kanan-aksi">
+        <a class="tombol-kedua" th:href="@{/notaris/permohonan/{n}/pembayaran(n=${p.nomorPermohonan})}">Kembali</a>
+        <a class="tombol" th:href="@{/notaris/permohonan/{n}/pemilik-manfaat(n=${p.nomorPermohonan})}">Lanjut: pemilik manfaat<svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#arrow-right"></use></svg></a>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

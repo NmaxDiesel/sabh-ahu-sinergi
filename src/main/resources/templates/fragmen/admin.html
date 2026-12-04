@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Navigasi halaman untuk data berhalaman (Spring Data Page) -->
+<div th:fragment="halaman(hasil, dasar)" class="kaki-tabel">
+  <span th:text="'Halaman ' + (${hasil.number} + 1) + ' dari ' + ${hasil.totalPages > 0 ? hasil.totalPages : 1} + ' · ' + ${hasil.totalElements} + ' baris'">Halaman</span>
+  <span class="pager">
+    <a class="tombol-kedua tombol-kecil" th:if="${hasil.hasPrevious()}" th:href="${dasar} + 'halaman=' + (${hasil.number} - 1)">Sebelumnya</a>
+    <a class="tombol-kedua tombol-kecil" th:if="${hasil.hasNext()}" th:href="${dasar} + 'halaman=' + (${hasil.number} + 1)">Berikutnya</a>
+  </span>
+</div>
+</body>
+</html>

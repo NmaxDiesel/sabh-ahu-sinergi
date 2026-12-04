@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmen/tata-letak :: kepala('Cari badan hukum')}"></head>
+<body>
+<header th:replace="~{fragmen/tata-letak :: publikAtas('cari')}"></header>
+<main class="publik-isi">
+  <section class="pahlawan">
+    <h1>Cari dan verifikasi badan hukum</h1>
+    <p>Data resmi perseroan yang telah disahkan. Gratis dan tanpa perlu masuk.</p>
+    <form class="cari-besar" th:action="@{/}" method="get" role="search">
+      <svg class="ikon redup" aria-hidden="true"><use href="/img/ikon.svg#search"></use></svg>
+      <label for="q" class="visually-hidden">Nama perseroan atau nomor SK</label>
+      <input class="isian" id="q" name="q" th:value="${q}" placeholder="Ketik nama perseroan atau nomor SK" autocomplete="off" maxlength="100">
+      <button class="tombol" type="submit">Cari</button>
+    </form>
+  </section>
+
+  <div class="grid grid-utama-samping">
+    <section>
+      <th:block th:if="${hasil != null}">
+        <p class="tebal mb-16" th:text="${hasil.size()} + ' hasil untuk “' + ${q} + '”'">3 hasil</p>
+        <div class="hasil-cari">
+          <article class="kartu kartu-hasil" th:each="h : ${hasil}">
+            <div class="isi-hasil">
+              <div class="baris bungkus">
+                <h2 th:text="${h.nama}">PT Contoh</h2>
+                <span class="lencana hijau" th:if="${h.perseroan}"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#circle-check"></use></svg>Aktif</span>
+                <span class="lencana netral" th:unless="${h.perseroan}"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#circle-dashed"></use></svg>Nama dipesan</span>
+              </div>
+              <div class="meta">
+                <svg class="ikon ikon-kecil" aria-hidden="true"><use href="/img/ikon.svg#building-2"></use></svg>
+                <span th:if="${h.perseroan}" th:text="'SK ' + ${h.nomorSk} + ' · ' + ${@fmt.tanggalPendek(h.tanggalSk)} + ' · ' + ${h.kabKota}">SK</span>
+                <span th:unless="${h.perseroan}" th:text="'Pemesanan nama aktif sampai ' + ${@fmt.tanggal(h.berlakuSampai)}">Pemesanan</span>
+              </div>
+            </div>
+            <a th:if="${h.perseroan}" class="tebal nowrap" th:href="@{/profil/{id}(id=${h.id})}">Lihat profil</a>
+          </article>
+          <div class="kartu kosong" th:if="${hasil.isEmpty()}">
+            <p class="tebal">Tidak ada badan hukum yang cocok.</p>
+            <p class="kecil mt-8">Periksa ejaan, gunakan kata yang lebih umum, atau cari dengan nomor SK lengkap.</p>
+          </div>
+        </div>
+      </th:block>
+      <div class="kartu" th:if="${hasil == null}">
+        <h2>Mulai mencari</h2>
+        <p class="redup mt-8">Ketik sebagian nama perseroan, misalnya <a th:href="@{/(q='sinergi')}">sinergi</a>, <a th:href="@{/(q='kopi')}">kopi</a>,
+          atau <a th:href="@{/(q='logistik')}">logistik</a>. Pencarian toleran terhadap urutan kata dan salah ketik ringan.</p>
+        <p class="redup mt-12" th:text="${jumlahProfil} + ' badan hukum aktif tersedia di basis data baca publik.'">10 badan hukum</p>
+      </div>
+    </section>
+
+    <aside class="kartu">
+      <h2>Periksa keaslian SK</h2>
+      <p class="redup mt-8">Pindai QR pada SK atau masukkan nomor SK untuk memastikan dokumen tidak diubah.</p>
+      <a class="tombol-kedua tombol-penuh mt-16" th:href="@{/verifikasi}">
+        <svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#scan-line"></use></svg>Pindai QR atau unggah berkas
+      </a>
+      <form class="formulir mt-16" th:action="@{/verifikasi/sk}" method="get">
+        <div class="bidang">
+          <label for="nomor">Nomor SK</label>
+          <input class="isian" id="nomor" name="nomor" placeholder="AHU-0093412.AH.01.01.TAHUN 2026" required>
+        </div>
+        <button class="tombol" type="submit">Periksa</button>
+      </form>
+    </aside>
+  </div>
+</main>
+<p class="publik-kaki" th:if="${pembaruan != null}" th:text="'Data diperbarui otomatis · terakhir ' + ${@fmt.waktu(pembaruan)} + ' WIB'">Data diperbarui</p>
+<footer th:replace="~{fragmen/tata-letak :: publikKaki}"></footer>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmen/tata-letak :: kepala('Pemantauan event')}"></head>
+<body>
+<div class="aplikasi">
+  <aside th:replace="~{fragmen/tata-letak :: samping('event')}"></aside>
+  <div class="utama">
+    <header th:replace="~{fragmen/tata-letak :: atas}"></header>
+    <main class="isi">
+      <div class="kepala-halaman"><div><h1>Pemantauan event</h1><p>Outbox transaksional menggantikan Kafka: event ditulis dalam transaksi yang sama dengan data, lalu relay mengirimkannya ke modul pelanggan secara berurutan per agregat.</p></div></div>
+      <div th:replace="~{fragmen/tata-letak :: pesan}"></div>
+      <nav class="baris bungkus mb-16" aria-label="Saring status event">
+        <a class="chip" th:classappend="${status == null or status == ''} ? 'navy'" th:href="@{/admin/event}">Semua</a>
+        <a class="chip" th:each="s : ${ {'BARU','COBA_ULANG','SELESAI','DLQ'} }" th:classappend="${status == s} ? 'navy'" th:href="@{/admin/event(status=${s})}" th:text="${s}">s</a>
+      </nav>
+      <section class="kartu kartu-flush"><div class="tabel-bungkus">
+        <table class="tabel tabel-padat">
+          <thead><tr><th>#</th><th>Dibuat</th><th>Jenis event</th><th>Kunci agregat</th><th>Status</th><th class="kanan">Percobaan</th><th>Keterangan</th><th></th></tr></thead>
+          <tbody><tr th:each="e : ${hasil.content}">
+            <td th:text="${e.idEvent}">1</td>
+            <td class="nowrap" th:text="${@fmt.waktu(e.dibuatPada)}">waktu</td>
+            <td class="tebal" th:text="${e.jenisEvent}">jenis</td>
+            <td class="kecil" th:text="${e.kunciAgregat}">kunci</td>
+            <td><span class="lencana" th:classappend="${e.status == 'SELESAI'} ? 'hijau' : (${e.status == 'DLQ'} ? 'merah' : 'kuning')" th:text="${e.status}">status</span></td>
+            <td class="kanan" th:text="${e.jumlahPercobaan}">0</td>
+            <td class="kecil redup" th:text="${e.galatTerakhir != null} ? ${e.galatTerakhir} : (${e.diprosesPada != null} ? 'Diproses ' + ${@fmt.jam(e.diprosesPada)} : '')">ket</td>
+            <td class="kanan"><form th:if="${e.status == 'DLQ'}" th:action="@{/admin/event/{id}/ulang(id=${e.idEvent})}" method="post"><button class="tombol-kedua tombol-kecil" type="submit">Proses ulang</button></form></td>
+          </tr></tbody>
+        </table></div>
+        <div th:replace="~{fragmen/admin :: halaman(${hasil}, '/admin/event?status=' + ${status != null ? status : ''} + '&')}"></div>
+      </section>
+    </main>
+    <footer th:replace="~{fragmen/tata-letak :: kaki}"></footer>
+  </div>
+</div>
+</body>
+</html>

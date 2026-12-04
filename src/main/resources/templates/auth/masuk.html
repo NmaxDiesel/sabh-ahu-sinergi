@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmen/tata-letak :: kepala('Masuk')}"></head>
+<body>
+<main class="halaman-masuk">
+  <section class="panel-merek" aria-label="Tentang SABH">
+    <span class="logo"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#scale"></use></svg></span>
+    <div class="nama-sistem">SABH / AHU-Sinergi</div>
+    <div class="sub-sistem">Sistem Administrasi Badan Hukum</div>
+    <p class="slogan">Pengesahan badan hukum dalam satu hari kerja.</p>
+    <ul>
+      <li><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#circle-check"></use></svg>Validasi NIK dan NPWP berjalan otomatis, Anda tidak perlu menunggu di layar.</li>
+      <li><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#circle-check"></use></svg>Status permohonan dan sisa waktu layanan terlihat setiap saat.</li>
+      <li><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#circle-check"></use></svg>SK ber-TTE dengan QR yang dapat dicek keasliannya oleh siapa pun.</li>
+    </ul>
+    <p class="catatan">Prototipe akademik tugas RPLL. Seluruh data adalah data contoh dan integrasi instansi mitra disimulasikan.
+      <a th:href="@{/}" class="tebal">Buka pencarian publik</a></p>
+  </section>
+
+  <section class="panel-form">
+    <div class="form-masuk">
+      <h1>Masuk</h1>
+      <p class="redup mt-8">Gunakan akun AHU yang terdaftar atas nama Anda.</p>
+
+      <nav class="tab-peran" aria-label="Jenis pengguna">
+        <a th:href="@{/masuk(tab='notaris')}" th:classappend="${tab == 'notaris'} ? 'aktif'">Notaris</a>
+        <a th:href="@{/masuk(tab='usaha')}" th:classappend="${tab == 'usaha'} ? 'aktif'">Pelaku usaha</a>
+        <a th:href="@{/masuk(tab='petugas')}" th:classappend="${tab == 'petugas'} ? 'aktif'">Petugas AHU</a>
+      </nav>
+
+      <div class="pemberitahuan galat mb-16" role="alert" th:if="${param.gagal}">
+        <svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#circle-alert"></use></svg>
+        <div>Nama pengguna atau kata sandi salah. Periksa kembali, lalu coba lagi.</div>
+      </div>
+      <div class="pemberitahuan galat mb-16" role="alert" th:if="${param.nonaktif}">
+        <svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#circle-alert"></use></svg>
+        <div>Akun Anda sedang dinonaktifkan. Hubungi admin Pusdatin.</div>
+      </div>
+      <div class="pemberitahuan sukses mb-16" role="status" th:if="${param.keluar}">
+        <svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#circle-check"></use></svg>
+        <div>Anda telah keluar dengan aman.</div>
+      </div>
+      <div class="pemberitahuan sukses mb-16" role="status" th:if="${param.terdaftar}">
+        <svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#circle-check"></use></svg>
+        <div>Akun berhasil dibuat dan NIK sudah padan dengan Dukcapil. Silakan masuk.</div>
+      </div>
+
+      <form class="formulir" th:action="@{/masuk}" method="post">
+        <div class="bidang">
+          <label for="nama">Email atau nama pengguna</label>
+          <input class="isian" id="nama" name="nama" autocomplete="username" required autofocus
+                 th:placeholder="${tab == 'usaha'} ? 'sari.wulandari' : (${tab == 'petugas'} ? 'joko.susilo' : 'ratna.kusuma')">
+        </div>
+        <div class="bidang">
+          <label for="sandi">Kata sandi</label>
+          <div class="isian-bungkus">
+            <input class="isian" id="sandi" name="sandi" type="password" autocomplete="current-password" required>
+            <button class="lihat-sandi" type="button" data-lihat-sandi="sandi" aria-label="Tampilkan kata sandi" aria-pressed="false">
+              <svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#eye"></use></svg>
+            </button>
+          </div>
+        </div>
+        <div class="baris-antara">
+          <label class="centang"><input type="checkbox" name="ingat"> Ingat perangkat ini</label>
+          <a th:href="@{/panduan#akun-demo}" class="tebal kecil">Lupa kata sandi?</a>
+        </div>
+        <button class="tombol tombol-penuh" type="submit">Masuk</button>
+      </form>
+
+      <div class="pemisah">atau</div>
+      <button class="tombol-kedua tombol-penuh" type="button" disabled title="Belum tersedia pada prototipe">
+        <svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#shield-check"></use></svg>Masuk dengan sertifikat elektronik (BSrE)
+      </button>
+      <p class="kecil redup mt-8">Masuk dengan sertifikat elektronik dan kode OTP direncanakan untuk rilis berikutnya (lewat Keycloak).</p>
+      <p class="mt-16" th:if="${tab == 'usaha'}">Belum punya akun pelaku usaha? <a th:href="@{/daftar}" class="tebal">Daftar dengan NIK</a></p>
+
+      <div class="akun-demo">
+        <h3>Akun demo prototipe</h3>
+        <p class="kecil redup">Kata sandi semua akun: <b>sabh2026</b></p>
+        <table class="mt-8">
+          <tbody th:if="${tab == 'notaris'}">
+            <tr><td class="mono">ratna.kusuma</td><td class="redup">Notaris, Jakarta Selatan</td></tr>
+            <tr><td class="mono">teguh.wibowo</td><td class="redup">Notaris, Surabaya</td></tr>
+            <tr><td class="mono">fitri.handayani</td><td class="redup">Notaris, sertifikat TTE kedaluwarsa</td></tr>
+          </tbody>
+          <tbody th:if="${tab == 'usaha'}">
+            <tr><td class="mono">sari.wulandari</td><td class="redup">Pelaku usaha, belum punya PT</td></tr>
+            <tr><td class="mono">bagus.wicaksono</td><td class="redup">Pelaku usaha, sudah punya PT Perorangan</td></tr>
+          </tbody>
+          <tbody th:if="${tab == 'petugas'}">
+            <tr><td class="mono">joko.susilo</td><td class="redup">Verifikator Kanwil DKI Jakarta</td></tr>
+            <tr><td class="mono">ika.purnamasari</td><td class="redup">Verifikator Pusat (semua wilayah)</td></tr>
+            <tr><td class="mono">wulan.sari</td><td class="redup">Verifikator Kanwil Jawa Timur</td></tr>
+            <tr><td class="mono">rudi.hartono</td><td class="redup">Aparat penegak hukum</td></tr>
+            <tr><td class="mono">admin.pusdatin</td><td class="redup">Admin Pusdatin</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

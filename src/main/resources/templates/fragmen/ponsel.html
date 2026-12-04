@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<body>
+<header th:fragment="atasBeranda" class="ponsel-atas">
+  <a class="merek" th:href="@{/umk}"><span class="logo"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#scale"></use></svg></span><span><b>AHU-Sinergi</b></span></a>
+  <span class="flex-1"></span>
+  <a class="lonceng" th:href="@{/notifikasi}" th:attr="aria-label=${jumlahNotifikasi > 0} ? ${jumlahNotifikasi} + ' notifikasi belum dibaca' : 'Notifikasi'">
+    <svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#bell"></use></svg><span class="titik" th:if="${jumlahNotifikasi > 0}"></span>
+  </a>
+  <form th:action="@{/keluar}" method="post"><button class="tombol-keluar gelap" type="submit" aria-label="Keluar" title="Keluar"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#log-out"></use></svg></button></form>
+</header>
+
+<header th:fragment="atas(judul, kembali)" class="ponsel-atas">
+  <a th:href="${kembali}" aria-label="Kembali"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#chevron-left"></use></svg></a>
+  <h1 th:text="${judul}">Judul</h1>
+  <span class="ikon"></span>
+</header>
+
+<div th:fragment="kemajuan(ke)" class="kemajuan">
+  <span th:text="'Langkah ' + ${ke} + ' dari 4'">Langkah</span>
+  <div class="batang"><span th:class="${ke == 1} ? 'w-25' : (${ke == 2} ? 'w-50' : (${ke == 3} ? 'w-75' : 'w-100'))"></span></div>
+</div>
+
+<th:block th:fragment="pesan">
+  <div class="pemberitahuan sukses" role="status" th:if="${pesanSukses}"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#circle-check"></use></svg><div th:text="${pesanSukses}">ok</div></div>
+  <div class="pemberitahuan galat" role="alert" th:if="${pesanGalat}"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#circle-alert"></use></svg><div th:text="${pesanGalat}">galat</div></div>
+</th:block>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmen/tata-letak :: kepala('Log integrasi')}"></head>
+<body>
+<div class="aplikasi">
+  <aside th:replace="~{fragmen/tata-letak :: samping('integrasi')}"></aside>
+  <div class="utama">
+    <header th:replace="~{fragmen/tata-letak :: atas}"></header>
+    <main class="isi">
+      <div class="kepala-halaman"><div><h1>Log integrasi</h1><p>Setiap panggilan Gateway Integrasi K/L ke sistem mitra tercatat di Zona 3 (append-only). Isi permintaan disimpan sebagai hash, bukan data pribadi.</p></div></div>
+      <div th:replace="~{fragmen/tata-letak :: pesan}"></div>
+      <section class="grid grid-3 mb-24">
+        <div class="kartu" th:each="m : ${statusMitra}">
+          <div class="baris-antara"><b th:text="${m.nama}">Mitra</b>
+            <span class="lencana" th:classappend="${m.keadaan.name() == 'TERTUTUP'} ? (${m.bermasalah} ? 'kuning' : 'hijau') : 'merah'" th:text="${m.keadaan.label}">Normal</span></div>
+          <p class="kecil redup mt-8" th:text="'Gagal beruntun ' + ${m.gagalBeruntun} + ' · latensi terakhir ' + ${m.latensiTerakhirMs} + ' ms'">ket</p>
+          <form class="mt-12" th:if="${m.keadaan.name() != 'TERTUTUP' or m.gagalBeruntun > 0}" th:action="@{/admin/integrasi/{k}/reset(k=${m.kode})}" method="post"><button class="tombol-kedua tombol-kecil" type="submit">Atur ulang sirkuit</button></form>
+        </div>
+      </section>
+      <nav class="baris bungkus mb-16" aria-label="Saring mitra">
+        <a class="chip" th:classappend="${mitraDipilih == null or mitraDipilih == ''} ? 'navy'" th:href="@{/admin/integrasi}">Semua</a>
+        <a class="chip" th:each="e : ${namaMitra}" th:classappend="${mitraDipilih == e.key} ? 'navy'" th:href="@{/admin/integrasi(mitra=${e.key})}" th:text="${e.key}">kode</a>
+      </nav>
+      <section class="kartu kartu-flush"><div class="tabel-bungkus">
+        <table class="tabel tabel-padat">
+          <thead><tr><th>Waktu</th><th>Mitra</th><th>Layanan API</th><th>Referensi</th><th>Respons</th><th class="kanan">Latensi</th><th>Keterangan</th></tr></thead>
+          <tbody><tr th:each="l : ${log}">
+            <td class="nowrap" th:text="${@fmt.waktu(l.waktuKirim)}">waktu</td>
+            <td class="tebal" th:text="${l.kodeSistem}">mitra</td>
+            <td class="kecil" th:text="${l.layananApi}">api</td>
+            <td class="kecil" th:text="${l.nomorPermohonan}">ref</td>
+            <td><span class="lencana" th:classappend="${l.berhasil} ? 'hijau' : 'merah'" th:text="${l.kodeRespons} + ' ' + ${l.statusRespons}">200</span></td>
+            <td class="kanan" th:text="${l.latensiMs} + ' ms'">ms</td>
+            <td class="kecil redup" th:text="${l.keterangan}">ket</td>
+          </tr>
+          <tr th:if="${log.isEmpty()}"><td colspan="7" class="kosong">Belum ada log.</td></tr></tbody>
+        </table></div>
+        <div class="kaki-tabel"><span th:text="'Halaman ' + (${halaman} + 1)">Halaman</span><span class="pager">
+          <a class="tombol-kedua tombol-kecil" th:if="${halaman > 0}" th:href="@{/admin/integrasi(mitra=${mitraDipilih},halaman=${halaman - 1})}">Sebelumnya</a>
+          <a class="tombol-kedua tombol-kecil" th:if="${log.size() == 40}" th:href="@{/admin/integrasi(mitra=${mitraDipilih},halaman=${halaman + 1})}">Berikutnya</a></span></div>
+      </section>
+    </main>
+    <footer th:replace="~{fragmen/tata-letak :: kaki}"></footer>
+  </div>
+</div>
+</body>
+</html>

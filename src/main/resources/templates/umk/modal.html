@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmen/tata-letak :: kepala('Modal dan alamat')}"></head>
+<body class="ponsel-latar">
+<main class="ponsel">
+  <header th:replace="~{fragmen/ponsel :: atas('Modal dan alamat', ${nomor != null} ? '/umk/ringkasan/' + ${nomor} : '/umk/kegiatan')}"></header>
+  <form id="form-modal" class="ponsel-isi" th:action="@{/umk/modal}" method="post">
+    <div th:replace="~{fragmen/ponsel :: kemajuan(3)}"></div>
+    <th:block th:replace="~{fragmen/ponsel :: pesan}"></th:block>
+    <input type="hidden" name="nomor" th:value="${nomor}">
+    <div class="bidang" th:if="${s == null}">
+      <label for="nama" class="wajib">Nama perseroan</label>
+      <div class="isian-bungkus">
+        <input class="isian" id="nama" name="nama" required maxlength="150" autocomplete="off" placeholder="PT Kopi Lereng Merapi"
+               th:value="${isian != null} ? ${isian.nama} : ''" data-cek-nama="hasil-nama" data-perorangan="true" data-pesan-galat="Isi nama perseroan.">
+        <svg class="ikon ikon-isian hijau sembunyi" data-ikon-nama aria-hidden="true"><use href="/img/ikon.svg#circle-check"></use></svg>
+      </div>
+      <div id="hasil-nama" aria-live="polite"></div>
+    </div>
+    <div class="bidang" th:if="${s != null}">
+      <label for="namaTetap">Nama perseroan</label>
+      <input class="isian" id="namaTetap" th:value="${s.namaPerseroan}" readonly>
+    </div>
+    <div class="bidang">
+      <label for="modalDasar" class="wajib">Modal dasar</label>
+      <div class="isian-awalan"><span>Rp</span><input class="isian" id="modalDasar" name="modalDasar" inputmode="numeric" data-rupiah required
+        th:value="${isian != null} ? ${isian.modalDasar} : (${s != null} ? ${s.modalDasar} : '')"></div>
+      <span class="bantuan-isian">Jumlah modal awal yang Anda tetapkan untuk usaha (paling banyak Rp5 miliar untuk usaha mikro dan kecil).</span>
+    </div>
+    <div class="bidang">
+      <label for="modalDisetor" class="wajib">Modal disetor</label>
+      <div class="isian-awalan"><span>Rp</span><input class="isian" id="modalDisetor" name="modalDisetor" inputmode="numeric" data-rupiah required
+        th:value="${isian != null} ? ${isian.modalDisetor} : (${s != null} ? ${s.modalDisetor} : '')"></div>
+    </div>
+    <div class="pemberitahuan">
+      <svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#lightbulb"></use></svg>
+      <div><b>Apa itu modal disetor?</b><span>Uang yang benar-benar Anda masukkan ke usaha saat ini. Paling sedikit 25% dari modal dasar; untuk PT Perorangan boleh disetor penuh.</span></div>
+    </div>
+    <div class="bidang">
+      <label for="jalan" class="wajib">Alamat usaha</label>
+      <input class="isian" id="jalan" name="jalan" required maxlength="200" th:value="${isian != null} ? ${isian.jalan} : (${s != null} ? ${s.jalan} : '')">
+    </div>
+    <div class="baris-isian-2">
+      <div class="bidang"><label for="kelurahan" class="wajib">Kelurahan/desa</label><input class="isian" id="kelurahan" name="kelurahan" required th:value="${isian != null} ? ${isian.kelurahan} : (${s != null} ? ${s.kelurahan} : '')"></div>
+      <div class="bidang"><label for="kecamatan" class="wajib">Kecamatan</label><input class="isian" id="kecamatan" name="kecamatan" required th:value="${isian != null} ? ${isian.kecamatan} : (${s != null} ? ${s.kecamatan} : '')"></div>
+    </div>
+    <div class="bidang">
+      <label for="kabKota" class="wajib">Kabupaten/kota</label>
+      <select class="isian" id="kabKota" name="kabKota" required>
+        <option value="">Pilih kabupaten/kota</option>
+        <option th:each="w : ${wilayah}" th:value="${w.nama}" th:text="${w.nama}"
+                th:selected="${(isian != null and isian.kabKota == w.nama) or (s != null and s.kabKota == w.nama)}">Kota</option>
+      </select>
+    </div>
+    <div class="bidang">
+      <label for="kodePos" class="wajib">Kode pos</label>
+      <input class="isian kode-pos" id="kodePos" name="kodePos" required inputmode="numeric" pattern="\d{5}" maxlength="5" data-pesan-galat="Kode pos terdiri dari 5 angka."
+             th:value="${isian != null} ? ${isian.kodePos} : (${s != null} ? ${s.kodePos} : '')">
+    </div>
+  </form>
+  <div class="ponsel-bawah">
+    <button class="tombol tombol-penuh" type="submit" form="form-modal" data-butuh-nama>Lanjut ke ringkasan</button>
+  </div>
+</main>
+</body>
+</html>

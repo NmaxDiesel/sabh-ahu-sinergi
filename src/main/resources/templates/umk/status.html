@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmen/tata-letak :: kepala('Status pendaftaran')}"></head>
+<body class="ponsel-latar">
+<main class="ponsel">
+  <header th:replace="~{fragmen/ponsel :: atas('Status pendaftaran', '/umk')}"></header>
+  <div class="ponsel-isi">
+    <a class="kartu-ponsel tautan-kartu" th:each="p : ${daftar}" th:href="@{/umk/ringkasan/{n}(n=${p.nomorPermohonan})}">
+      <div class="baris-antara"><b th:text="${perseroan[p.idPerseroan].namaPerseroan}">PT</b><span th:replace="~{fragmen/tata-letak :: lencana(${p.statusPermohonan})}"></span></div>
+      <p class="kecil redup mt-8" th:text="${p.nomorPermohonan} + ' · ' + ${@fmt.waktu(p.diperbaruiPada)}">nomor</p>
+    </a>
+    <p class="redup" th:if="${daftar.isEmpty()}">Belum ada pendaftaran. Mulai dari beranda.</p>
+  </div>
+</main>
+</body>
+</html>

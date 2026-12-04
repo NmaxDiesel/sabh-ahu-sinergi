@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmen/tata-letak :: kepala('Dasbor')}"></head>
+<body>
+<div class="aplikasi">
+  <aside th:replace="~{fragmen/tata-letak :: samping('dasbor')}"></aside>
+  <div class="utama">
+    <header th:replace="~{fragmen/tata-letak :: atas}"></header>
+    <main class="isi">
+      <div class="kepala-halaman">
+        <div>
+          <h1 th:text="${@fmt.sapaan()} + ', ' + ${pengguna.namaDepan}">Selamat pagi, Ratna</h1>
+          <p th:text="${@fmt.hariIni()} + ' · ' + ${perluTindakan} + ' permohonan perlu tindakan Anda'">Senin</p>
+        </div>
+        <a class="tombol" th:href="@{/notaris/pendirian/baru}"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#plus"></use></svg>Pendirian PT baru</a>
+      </div>
+      <div th:replace="~{fragmen/tata-letak :: pesan}"></div>
+      <div class="pemberitahuan mb-24" th:each="mb : ${mitraBermasalah}" role="status">
+        <svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#info"></use></svg>
+        <div>
+          <b th:text="'Layanan ' + ${mb.nama} + ' sedang ' + (${mb.keadaan.name() == 'TERTUTUP'} ? 'lambat' : 'terganggu') + (${mb.bermasalahSejak != null} ? ' sejak ' + ${@fmt.jam(mb.bermasalahSejak)} : '')">Layanan Dukcapil lambat</b>
+          <span>Pengajuan tetap diterima dan pemeriksaan diproses otomatis setelah layanan pulih. Anda bisa melanjutkan pengisian; hasilnya dikirim lewat notifikasi.</span>
+        </div>
+      </div>
+
+      <section class="grid grid-4 mb-24" aria-label="Ringkasan">
+        <a class="kartu kartu-stat" th:href="@{/notaris/permohonan(status='DRAF')}">
+          <span class="ikon-kotak"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#file-text"></use></svg></span>
+          <span><span class="angka" th:text="${jumlahDraf}">3</span><span class="label">Draf belum diajukan</span>
+            <small th:text="${drafLama > 0} ? ${drafLama} + ' draf belum diubah 7 hari' : 'Semua draf diperbarui minggu ini'">1 draf</small></span>
+        </a>
+        <a class="kartu kartu-stat" th:href="@{/notaris/pembayaran}">
+          <span class="ikon-kotak kuning"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#credit-card"></use></svg></span>
+          <span><span class="angka" th:text="${jumlahBayar}">1</span><span class="label">Menunggu pembayaran</span>
+            <small th:text="${billingTerdekat != null} ? 'Billing berlaku s.d. ' + ${@fmt.tanggalTanpaTahun(billingTerdekat)} : 'Tidak ada tagihan tertunda'">Billing</small></span>
+        </a>
+        <a class="kartu kartu-stat" th:href="@{/notaris/permohonan(status='DALAM_VERIFIKASI')}">
+          <span class="ikon-kotak"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#hourglass"></use></svg></span>
+          <span><span class="angka" th:text="${jumlahVerifikasi}">2</span><span class="label">Dalam verifikasi</span>
+            <small th:text="${sisaTerdekat != null} ? 'Sisa waktu terdekat ' + ${@fmt.durasi(sisaTerdekat)} : 'Target layanan 1 hari kerja'">Sisa</small></span>
+        </a>
+        <a class="kartu kartu-stat" th:href="@{/notaris/permohonan(status='DISAHKAN')}">
+          <span class="ikon-kotak hijau"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#circle-check"></use></svg></span>
+          <span><span class="angka" th:text="${skBulanIni}">14</span><span class="label">SK terbit bulan ini</span>
+            <small th:text="${namaBulanLalu} + ': ' + ${skBulanLalu} + ' SK'">Oktober</small></span>
+        </a>
+      </section>
+
+      <div class="grid grid-utama-samping">
+        <section class="kartu kartu-flush">
+          <div class="kartu-kepala"><h2>Permohonan terbaru</h2><a class="tebal" th:href="@{/notaris/permohonan}">Lihat semua</a></div>
+          <div class="tabel-bungkus mt-16">
+            <table class="tabel">
+              <thead><tr><th>Nomor</th><th>Badan hukum dan layanan</th><th>Status</th><th>Tindak lanjut</th></tr></thead>
+              <tbody>
+                <tr th:each="b : ${terbaru}">
+                  <td class="tebal nowrap"><a class="tebal" th:href="@{/notaris/permohonan/{n}(n=${b.permohonan.nomorPermohonan})}" th:text="${b.permohonan.nomorPermohonan}">PMH</a></td>
+                  <td><span class="utama-sel" th:text="${b.perseroan.namaPerseroan}">PT</span><span class="sub" th:text="${b.permohonan.jenisLayanan.label}">Pendirian PT</span></td>
+                  <td><span th:replace="~{fragmen/tata-letak :: lencana(${b.permohonan.statusPermohonan})}"></span></td>
+                  <td>
+                    <a th:if="${b.tautan != null}" class="tebal" th:href="${b.tautan}" th:text="${b.tindakan}">Tindakan</a>
+                    <span th:if="${b.tautan == null}" class="redup" th:text="${b.keterangan}">Keterangan</span>
+                  </td>
+                </tr>
+                <tr th:if="${terbaru.isEmpty()}"><td colspan="4" class="kosong">Belum ada permohonan. Mulai dengan <a th:href="@{/notaris/pendirian/baru}">Pendirian PT baru</a>.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <aside class="kartu">
+          <h2>Pengingat</h2>
+          <ul class="daftar-garis mt-8">
+            <li th:each="g : ${pengingat}">
+              <svg class="ikon" th:classappend="'ikon-' + ${g.warna == 'hijau' ? 'hijau' : (g.warna == 'kuning' ? 'kuning' : (g.warna == 'merah' ? 'merah' : 'biru'))}" aria-hidden="true"><use th:href="'/img/ikon.svg#' + ${g.ikon}"></use></svg>
+              <div class="isi-butir"><a class="tebal" th:href="${g.tautan}" th:text="${g.judul}">Judul</a><small th:text="${g.isi}">Isi</small></div>
+            </li>
+          </ul>
+        </aside>
+      </div>
+    </main>
+    <footer th:replace="~{fragmen/tata-letak :: kaki}"></footer>
+  </div>
+</div>
+</body>
+</html>

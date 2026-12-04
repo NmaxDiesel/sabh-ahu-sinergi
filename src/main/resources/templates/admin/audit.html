@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmen/tata-letak :: kepala('Jejak audit')}"></head>
+<body>
+<div class="aplikasi">
+  <aside th:replace="~{fragmen/tata-letak :: samping('audit')}"></aside>
+  <div class="utama">
+    <header th:replace="~{fragmen/tata-letak :: atas}"></header>
+    <main class="isi">
+      <div class="kepala-halaman"><div><h1>Jejak audit</h1><p>Catatan append-only: baris tidak dapat diubah atau dihapus (dijaga pemicu basis data) dan saling terkait lewat hash SHA-256.</p></div>
+        <form th:action="@{/admin/audit/periksa}" method="post"><button class="tombol" type="submit"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#shield-check"></use></svg>Periksa integritas rantai</button></form></div>
+      <div th:replace="~{fragmen/tata-letak :: pesan}"></div>
+      <form class="baris bungkus mb-16" th:action="@{/admin/audit}" method="get">
+        <label for="modul" class="visually-hidden">Modul</label>
+        <select class="isian lebar-auto" id="modul" name="modul" data-kirim-otomatis><option value="">Semua modul</option>
+          <option th:each="x : ${daftarModul}" th:value="${x}" th:text="${x}" th:selected="${x == modul}">modul</option></select>
+        <label for="nomor" class="visually-hidden">Nomor permohonan</label>
+        <input class="isian lebar-auto" id="nomor" name="nomor" th:value="${nomor}" placeholder="Nomor permohonan">
+        <button class="tombol-kedua" type="submit">Saring</button>
+      </form>
+      <section class="kartu kartu-flush"><div class="tabel-bungkus">
+        <table class="tabel tabel-padat">
+          <thead><tr><th>#</th><th>Waktu</th><th>Pengguna</th><th>Modul</th><th>Tindakan</th><th>Nomor</th><th>IP</th><th>Hash rantai</th></tr></thead>
+          <tbody><tr th:each="a : ${hasil.content}">
+            <td th:text="${a.idJejak}">1</td>
+            <td class="nowrap" th:text="${@fmt.waktu(a.waktuAkses)}">waktu</td>
+            <td class="nowrap" th:text="${namaPengguna[a.idPengguna] != null} ? ${namaPengguna[a.idPengguna]} : ${a.idPengguna}">nama</td>
+            <td><span class="lencana netral" th:text="${a.modul}">modul</span></td>
+            <td th:text="${a.tindakan}">tindakan</td>
+            <td class="nowrap kecil" th:text="${a.nomorPermohonan}">PMH</td>
+            <td class="kecil redup" th:text="${a.alamatIp != null} ? ${a.alamatIp} : '-'">ip</td>
+            <td class="hash" th:text="${#strings.substring(a.hashRantai, 0, 12)} + '…'">hash</td>
+          </tr></tbody>
+        </table></div>
+        <div th:replace="~{fragmen/admin :: halaman(${hasil}, '/admin/audit?modul=' + ${modul != null ? modul : ''} + '&nomor=' + ${nomor != null ? nomor : ''} + '&')}"></div>
+      </section>
+    </main>
+    <footer th:replace="~{fragmen/tata-letak :: kaki}"></footer>
+  </div>
+</div>
+</body>
+</html>

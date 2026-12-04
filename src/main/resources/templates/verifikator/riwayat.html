@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmen/tata-letak :: kepala('Riwayat keputusan')}"></head>
+<body>
+<div class="aplikasi">
+  <aside th:replace="~{fragmen/tata-letak :: samping('riwayat')}"></aside>
+  <div class="utama">
+    <header th:replace="~{fragmen/tata-letak :: atas}"></header>
+    <main class="isi">
+      <div class="kepala-halaman"><div><h1>Riwayat keputusan</h1><p>Keputusan yang Anda ambil, terbaru di atas. Setiap keputusan juga tercatat di jejak audit.</p></div></div>
+      <section class="kartu kartu-flush">
+        <div class="tabel-bungkus">
+          <table class="tabel">
+            <thead><tr><th>Waktu keputusan</th><th>Nomor</th><th>Badan hukum</th><th>Hasil</th><th>Lama pemeriksaan</th><th>Catatan</th></tr></thead>
+            <tbody>
+              <tr th:each="v : ${daftar}">
+                <td class="nowrap" th:text="${@fmt.waktu(v.waktuSelesai)}">waktu</td>
+                <td class="nowrap"><a class="tebal" th:href="@{/verifikator/permohonan/{n}(n=${v.nomorPermohonan})}" th:text="${v.nomorPermohonan}">PMH</a></td>
+                <td class="utama-sel" th:text="${perseroan[v.nomorPermohonan] != null} ? ${perseroan[v.nomorPermohonan].namaPerseroan} : '-'">PT</td>
+                <td>
+                  <span class="lencana" th:classappend="${v.hasil == 'DISETUJUI'} ? 'hijau' : (${v.hasil == 'DITOLAK'} ? 'merah' : 'kuning')"
+                        th:text="${layanan.labelHasil(v.hasil)}">Disetujui</span>
+                </td>
+                <td class="nowrap" th:text="${durasi[v.nomorPermohonan + v.idVerifikasi] != null} ? ${@fmt.durasi(durasi[v.nomorPermohonan + v.idVerifikasi])} : '-'">35 m</td>
+                <td class="kecil redup" th:text="${v.catatan != null} ? ${v.catatan} : '-'">catatan</td>
+              </tr>
+              <tr th:if="${daftar.isEmpty()}"><td colspan="6" class="kosong">Belum ada keputusan.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+    <footer th:replace="~{fragmen/tata-letak :: kaki}"></footer>
+  </div>
+</div>
+</body>
+</html>

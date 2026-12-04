@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmen/tata-letak :: kepala('Tidak ditemukan')}"></head>
+<body>
+<header th:replace="~{fragmen/tata-letak :: publikAtas('')}"></header>
+<main class="publik-isi">
+  <section class="kartu tengah">
+    <svg class="ikon ikon-besar redup" aria-hidden="true"><use href="/img/ikon.svg#file-search"></use></svg>
+    <h1 class="mt-12">Data tidak ditemukan</h1>
+    <p class="redup mt-8" th:text="${pesan != null} ? ${pesan} : 'Halaman yang Anda cari tidak ada atau sudah dipindahkan.'">Pesan</p>
+    <a class="tombol mt-24" th:href="@{/beranda}">Kembali ke beranda</a>
+  </section>
+</main>
+</body>
+</html>

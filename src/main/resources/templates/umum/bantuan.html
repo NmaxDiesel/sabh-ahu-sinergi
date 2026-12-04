@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmen/tata-letak :: kepala('Bantuan')}"></head>
+<body>
+<div class="aplikasi">
+  <aside th:replace="~{fragmen/tata-letak :: samping('bantuan')}"></aside>
+  <div class="utama">
+    <header th:replace="~{fragmen/tata-letak :: atas}"></header>
+    <main class="isi isi-sempit">
+      <div class="kepala-halaman"><div><h1>Bantuan</h1><p>Panduan singkat penggunaan prototipe, akun demo, dan data uji.</p></div></div>
+      <div th:replace="~{publik/panduan :: isiPanduan}"></div>
+    </main>
+    <footer th:replace="~{fragmen/tata-letak :: kaki}"></footer>
+  </div>
+</div>
+</body>
+</html>

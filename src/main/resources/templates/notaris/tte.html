@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmen/tata-letak :: kepala('Tanda tangan elektronik')}"></head>
+<body>
+<div class="aplikasi">
+  <aside th:replace="~{fragmen/tata-letak :: samping('tte')}"></aside>
+  <div class="utama">
+    <header th:replace="~{fragmen/tata-letak :: atas}"></header>
+    <main class="isi isi-sempit">
+      <div class="kepala-halaman"><div><h1>Tanda tangan elektronik</h1><p>Sertifikat elektronik BSrE dipakai untuk menandatangani pengajuan (BR-18).</p></div></div>
+      <div class="grid grid-2">
+        <section class="kartu">
+          <div class="baris">
+            <span class="avatar avatar-terang" th:text="${@fmt.inisial(notaris.namaNotaris)}">RD</span>
+            <div><b th:text="${notaris.namaNotaris}">Nama</b><div class="kecil redup" th:text="'Notaris · ' + ${notaris.kedudukan}">Notaris</div></div>
+          </div>
+          <dl class="dl-kiri mt-24">
+            <dt>Nomor SK notaris</dt><dd th:text="${notaris.nomorSkNotaris}">SK</dd>
+            <dt>Status sertifikat</dt>
+            <dd>
+              <span class="lencana hijau" th:if="${berlaku}"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#shield-check"></use></svg>Aktif</span>
+              <span class="lencana merah" th:unless="${berlaku}"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#triangle-alert"></use></svg>Kedaluwarsa</span>
+            </dd>
+            <dt>Berlaku sampai</dt><dd th:text="${@fmt.tanggal(notaris.tanggalAkhirSertifikat)} + (${berlaku} ? ' (' + ${sisaHari} + ' hari lagi)' : '')">tanggal</dd>
+            <dt>Alamat kantor</dt><dd th:text="${notaris.jalan} + ', ' + ${notaris.kabKota}">alamat</dd>
+            <dt>Telepon</dt><dd><span th:each="t, st : ${telepon}" th:text="${t.nomorTelepon} + (${st.last} ? '' : ', ')">021</span></dd>
+          </dl>
+        </section>
+        <section class="kartu">
+          <h2>Cara kerja di prototipe</h2>
+          <ul class="mt-12">
+            <li>Passphrase demo untuk semua akun notaris: <b>tte2026</b>. Passphrase tidak disimpan oleh SABH.</li>
+            <li class="mt-8">Saat mengajukan, SABH mengirim hash data permohonan ke BSrE tiruan lewat Gateway Integrasi K/L; BSrE mengembalikan tanda tangan RSA yang tercatat di permohonan.</li>
+            <li class="mt-8">SK yang terbit disegel dengan sertifikat segel instansi (BSrE tiruan) dan dapat diperiksa keasliannya di halaman verifikasi publik.</li>
+            <li class="mt-8">Pada sistem sebenarnya, pembaruan sertifikat dilakukan di portal BSrE BSSN, bukan di SABH.</li>
+          </ul>
+          <div class="pemberitahuan galat mt-16" th:unless="${berlaku}">
+            <svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#triangle-alert"></use></svg>
+            <div>Selama sertifikat kedaluwarsa, permohonan tidak dapat diajukan. Draf tetap tersimpan dan dapat diajukan setelah sertifikat diperpanjang.</div>
+          </div>
+        </section>
+      </div>
+    </main>
+    <footer th:replace="~{fragmen/tata-letak :: kaki}"></footer>
+  </div>
+</div>
+</body>
+</html>

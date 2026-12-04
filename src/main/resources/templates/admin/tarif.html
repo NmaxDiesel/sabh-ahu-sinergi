@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmen/tata-letak :: kepala('Tarif PNBP')}"></head>
+<body>
+<div class="aplikasi">
+  <aside th:replace="~{fragmen/tata-letak :: samping('tarif')}"></aside>
+  <div class="utama">
+    <header th:replace="~{fragmen/tata-letak :: atas}"></header>
+    <main class="isi">
+      <div class="kepala-halaman"><div><h1>Tarif PNBP</h1><p>Tarif dipakai saat kode billing diterbitkan (BR-11). Perubahan tarif tercatat di jejak audit dan berlaku untuk tagihan berikutnya.</p></div></div>
+      <div th:replace="~{fragmen/tata-letak :: pesan}"></div>
+      <section class="kartu kartu-flush"><div class="tabel-bungkus">
+        <table class="tabel">
+          <thead><tr><th>Kode</th><th>Layanan</th><th>Rentang modal dasar</th><th>Tarif</th><th>Ubah tarif</th></tr></thead>
+          <tbody><tr th:each="t : ${tarif}">
+            <td class="mono" th:text="${t.kodeTarif}">kode</td>
+            <td th:text="${t.uraianTarif}">uraian</td>
+            <td class="kecil redup" th:text="(${t.batasModalBawah != null} ? ${@fmt.rupiah(t.batasModalBawah)} : 'Rp0') + (${t.batasModalAtas != null} ? ' sampai ' + ${@fmt.rupiah(t.batasModalAtas)} : ' ke atas')">rentang</td>
+            <td class="tebal nowrap" th:text="${@fmt.rupiah(t.tarif)}">Rp</td>
+            <td><form class="baris" th:action="@{/admin/tarif}" method="post"><input type="hidden" name="kode" th:value="${t.kodeTarif}">
+              <label class="visually-hidden" th:for="'tarif-' + ${t.kodeTarif}">Tarif baru</label>
+              <input class="isian lebar-tarif" th:id="'tarif-' + ${t.kodeTarif}" name="tarif" inputmode="numeric" data-rupiah th:value="${t.tarif}">
+              <button class="tombol-kedua tombol-kecil" type="submit">Simpan</button></form></td>
+          </tr></tbody>
+        </table></div>
+      </section>
+    </main>
+    <footer th:replace="~{fragmen/tata-letak :: kaki}"></footer>
+  </div>
+</div>
+</body>
+</html>

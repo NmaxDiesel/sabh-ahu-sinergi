@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmen/tata-letak :: kepala('Basis data')}"></head>
+<body>
+<div class="aplikasi">
+  <aside th:replace="~{fragmen/tata-letak :: samping('basis-data')}"></aside>
+  <div class="utama">
+    <header th:replace="~{fragmen/tata-letak :: atas}"></header>
+    <main class="isi">
+      <div class="kepala-halaman"><div><h1>Basis data</h1><p>Empat basis data H2 (mode PostgreSQL) di memori, meniru pemisahan zona pada rancangan: transaksional, baca publik, log integrasi, dan repositori dokumen.</p></div>
+        <a class="tombol-kedua" href="/h2-console" target="_blank" rel="noopener"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#external-link"></use></svg>Buka konsol H2</a></div>
+      <div class="grid grid-2">
+        <section class="kartu">
+          <h2>Koneksi (untuk konsol H2)</h2>
+          <dl class="dl-kiri mt-16 kecil">
+            <dt>Zona 1 transaksional</dt><dd class="mono">jdbc:h2:mem:sabh_transaksional</dd>
+            <dt>Zona 2 baca publik</dt><dd class="mono">jdbc:h2:mem:sabh_baca_publik</dd>
+            <dt>Zona 3 log integrasi</dt><dd class="mono">jdbc:h2:mem:sabh_log_integrasi</dd>
+            <dt>Repositori dokumen</dt><dd class="mono">jdbc:h2:mem:sabh_repositori_dokumen</dd>
+            <dt>Pengguna</dt><dd class="mono">sa (tanpa kata sandi)</dd>
+          </dl>
+          <p class="kecil redup mt-16">Data hilang saat aplikasi dihentikan dan dimuat ulang dari data contoh saat dijalankan kembali.</p>
+          <h3 class="mt-24">Zona lain</h3>
+          <dl class="dd mt-8">
+            <dt>Profil publik (Zona 2)</dt><dd th:text="${jumlahProfil}">0</dd>
+            <dt>Log integrasi (Zona 3)</dt><dd th:text="${jumlahLog}">0</dd>
+            <dt>Berkas dokumen</dt><dd th:text="${jumlahBerkas} + ' (' + ${@fmt.ukuranBerkas(ukuranBerkas)} + ')'">0</dd>
+          </dl>
+          <h3 class="mt-24">Contoh data APH terenkripsi (AES-GCM)</h3>
+          <p class="hash mt-8" th:text="${contohTerenkripsi != null} ? ${contohTerenkripsi} : '-'">cipher</p>
+        </section>
+        <section class="kartu kartu-flush">
+          <div class="kartu-kepala"><h2>Tabel Zona 1</h2></div>
+          <table class="tabel tabel-padat mt-16"><tbody><tr th:each="e : ${tabel}"><td class="mono" th:text="${e.key}">tabel</td><td class="kanan tebal" th:text="${e.value}">0</td></tr></tbody></table>
+        </section>
+      </div>
+    </main>
+    <footer th:replace="~{fragmen/tata-letak :: kaki}"></footer>
+  </div>
+</div>
+</body>
+</html>

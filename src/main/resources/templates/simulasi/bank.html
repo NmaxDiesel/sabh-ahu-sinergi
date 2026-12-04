@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmen/tata-letak :: kepala('Simulasi pembayaran MPN G3')}"></head>
+<body>
+<header th:replace="~{fragmen/tata-letak :: publikAtas('')}"></header>
+<main class="publik-isi">
+  <div class="kepala-halaman">
+    <div>
+      <span class="label-sim"><svg class="ikon ikon-kecil" aria-hidden="true"><use href="/img/ikon.svg#triangle-alert"></use></svg>Simulasi</span>
+      <h1 class="mt-8">Pembayaran PNBP lewat MPN G3</h1>
+      <p>Halaman ini meniru teller bank, ATM, atau m-banking. Setelah dibayar, SIMPONI tiruan mengirim callback ke SABH dan status berkas berubah otomatis.</p>
+    </div>
+  </div>
+  <div th:replace="~{fragmen/tata-letak :: pesan}"></div>
+  <div class="grid grid-utama-samping-lebar">
+    <section class="kartu">
+      <form class="formulir" th:action="@{/simulasi/bank}" method="get">
+        <div class="bidang">
+          <label for="kode">Kode billing (15 digit)</label>
+          <input class="isian mono" id="kode" name="kode" th:value="${kode}" inputmode="numeric" required placeholder="820261128000101">
+        </div>
+        <button class="tombol-kedua" type="submit">Cek tagihan</button>
+      </form>
+      <div class="mt-24" th:if="${billing != null}">
+        <h2>Rincian tagihan</h2>
+        <dl class="dl-kiri mt-12">
+          <dt>Kode billing</dt><dd class="tebal mono" th:text="${@fmt.kodeBilling(billing.kodeBilling)}">kode</dd>
+          <dt>Wajib bayar</dt><dd th:text="${billing.wajibBayar}">nama</dd>
+          <dt>Nominal</dt><dd class="tebal" th:text="${@fmt.rupiah(billing.nominal)}">Rp</dd>
+          <dt>Berlaku sampai</dt><dd th:text="${@fmt.waktu(billing.kedaluwarsa)}">waktu</dd>
+          <dt>Status</dt>
+          <dd>
+            <span class="lencana hijau" th:if="${billing.lunas}">Lunas · NTPN <span th:text="${billing.ntpn}"></span></span>
+            <span class="lencana kuning" th:unless="${billing.lunas}">Belum dibayar</span>
+          </dd>
+        </dl>
+        <form class="mt-16" th:if="${!billing.lunas}" th:action="@{/simulasi/bank/bayar}" method="post">
+          <input type="hidden" name="kode" th:value="${billing.kodeBilling}">
+          <button class="tombol" type="submit"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#wallet"></use></svg>Bayar sekarang</button>
+        </form>
+      </div>
+    </section>
+    <aside class="kartu kartu-flush">
+      <div class="kartu-kepala"><div><h2>Tagihan belum dibayar</h2><p>Data dari SIMPONI tiruan, untuk memudahkan demonstrasi.</p></div></div>
+      <ul class="daftar-garis berjarak mt-8">
+        <li th:each="b : ${belumBayar}">
+          <div class="isi-butir">
+            <span class="mono tebal" th:text="${@fmt.kodeBilling(b.kodeBilling)}">kode</span>
+            <small th:text="${b.wajibBayar} + ' · ' + ${@fmt.rupiah(b.nominal)}">wajib bayar</small>
+          </div>
+          <a class="tombol-kedua tombol-kecil" th:href="@{/simulasi/bank(kode=${b.kodeBilling})}">Pilih</a>
+        </li>
+      </ul>
+      <p class="kosong" th:if="${belumBayar.isEmpty()}">Tidak ada tagihan yang menunggu pembayaran.</p>
+    </aside>
+  </div>
+</main>
+<footer th:replace="~{fragmen/tata-letak :: publikKaki}"></footer>
+</body>
+</html>

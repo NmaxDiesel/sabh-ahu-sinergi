@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmen/tata-letak :: kepala('Notifikasi')}"></head>
+<body>
+<div class="aplikasi">
+  <aside th:replace="~{fragmen/tata-letak :: samping('')}"></aside>
+  <div class="utama">
+    <header th:replace="~{fragmen/tata-letak :: atas}"></header>
+    <main class="isi isi-sempit">
+      <div class="kepala-halaman">
+        <div><h1>Notifikasi</h1><p>Pemberitahuan dari proses otomatis dan keputusan petugas. Salinan juga dikirim ke email dan WhatsApp (simulasi).</p></div>
+        <form th:action="@{/notifikasi/baca}" method="post" th:if="${jumlahNotifikasi > 0}">
+          <button class="tombol-kedua" type="submit"><svg class="ikon" aria-hidden="true"><use href="/img/ikon.svg#check"></use></svg>Tandai semua dibaca</button>
+        </form>
+      </div>
+      <div th:replace="~{fragmen/tata-letak :: pesan}"></div>
+      <section class="kartu kartu-flush">
+        <ul class="daftar-garis berjarak">
+          <li th:each="n : ${daftar}">
+            <svg class="ikon" th:classappend="${n.dibaca} ? 'redup-3' : 'ikon-biru'" aria-hidden="true"><use href="/img/ikon.svg#bell"></use></svg>
+            <div class="isi-butir">
+              <span th:class="${n.dibaca} ? '' : 'tebal'" th:text="${n.judul}">Judul</span>
+              <small th:text="${n.isi}">Isi</small>
+              <small th:text="${@fmt.waktu(n.dibuatPada)} + ' WIB'">waktu</small>
+            </div>
+            <a th:if="${n.tautan != null}" class="tombol-kedua tombol-kecil" th:href="${n.tautan}">Buka</a>
+          </li>
+        </ul>
+        <p class="kosong" th:if="${daftar.isEmpty()}">Belum ada notifikasi.</p>
+      </section>
+    </main>
+    <footer th:replace="~{fragmen/tata-letak :: kaki}"></footer>
+  </div>
+</div>
+</body>
+</html>

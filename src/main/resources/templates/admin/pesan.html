@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmen/tata-letak :: kepala('Pesan keluar')}"></head>
+<body>
+<div class="aplikasi">
+  <aside th:replace="~{fragmen/tata-letak :: samping('pesan')}"></aside>
+  <div class="utama">
+    <header th:replace="~{fragmen/tata-letak :: atas}"></header>
+    <main class="isi">
+      <div class="kepala-halaman"><div><h1>Pesan keluar</h1><p>Email dan WhatsApp yang akan dikirim layanan notifikasi. Di prototipe pesan hanya dicatat (tidak benar-benar dikirim).</p></div></div>
+      <section class="kartu kartu-flush"><div class="tabel-bungkus">
+        <table class="tabel tabel-padat">
+          <thead><tr><th>Waktu</th><th>Kanal</th><th>Tujuan</th><th>Subjek</th><th>Isi</th><th>Status</th></tr></thead>
+          <tbody><tr th:each="x : ${hasil.content}">
+            <td class="nowrap" th:text="${@fmt.waktu(x.dibuatPada)}">waktu</td>
+            <td><span class="lencana netral" th:text="${x.kanal}">EMAIL</span></td>
+            <td class="kecil" th:text="${x.tujuan}">tujuan</td>
+            <td class="tebal" th:text="${x.subjek}">subjek</td>
+            <td class="kecil redup" th:text="${x.isi}">isi</td>
+            <td class="kecil" th:text="${x.status}">status</td>
+          </tr></tbody>
+        </table></div>
+        <div th:replace="~{fragmen/admin :: halaman(${hasil}, '/admin/pesan?')}"></div>
+      </section>
+    </main>
+    <footer th:replace="~{fragmen/tata-letak :: kaki}"></footer>
+  </div>
+</div>
+</body>
+</html>
